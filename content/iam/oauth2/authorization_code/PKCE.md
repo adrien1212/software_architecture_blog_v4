@@ -7,9 +7,9 @@ weight = 5
 > - [RFC 7636](https://datatracker.ietf.org/doc/html/rfc7636)
 > - [Proof Key for Code Exchange (PKCE)](https://oauth.net/2/pkce/)
 
-Lorsqu'on enregistre un nouveau [Client OAuth]({{< relref "client_registration" >}}) (notre application dans GitHub), nous obtenions un `client_id` et un `client_secret` qui ne devait pas être publié. Or, les application mobile ou ReactJS (sans backend) n'ont pas de `client_secret`; un secret placé dedans serait lisible par tous.
+Quand nous avons enregistré notre [Client OAuth]({{< relref "client_registration" >}}) dans GitHub, nous avons obtenu un `client_id` et un `client_secret` à ne surtout pas publier. Mais si notre application est une application mobile ou du ReactJS sans backend, nous n'avons nulle part où cacher ce secret, puisque n'importe qui peut ouvrir le code et le lire, et donc nous devons faire sans.
 
-Ceci conduit à une faille sur le `code` obtenu à [l'étape 2]({{< relref "iam/oauth2/authorization_code/#2-recevoir-le-code" >}}). **Celui qui vole le code peut l'échanger contre le jeton (puisque nous n'avons pas de secret)**
+Ceci conduit à une faille sur le `code` obtenu à [l'étape 2]({{< relref "iam/oauth2/authorization_code/#2-recevoir-le-code" >}}). **Celui qui vole le code peut l'échanger contre le jeton (puisque nous n'avons pas de secret).**
 
 ```mermaid
 sequenceDiagram
@@ -33,7 +33,7 @@ sequenceDiagram
     end
 ```
 
-L'application malveillante s'est enregistrée sur le téléphone avec la même adresse de redirection que l'application légitime (par exemple `monapp://callback`). À l'étape (4), le système peut donc lui transmettre le code. Comme aucun secret n'est demandé, elle l'échange contre le jeton d'accès [^1].
+L'application malveillante s'est enregistrée sur le téléphone avec la même adresse de redirection que l'application légitime (par exemple `monapp://callback`). À l'étape (4), le système peut donc lui transmettre le code, et comme aucun secret n'est demandé, elle l'échange contre le jeton d'accès [^1].
 
 [^1]: Schéma adapté de la [RFC 7636, section 1](https://datatracker.ietf.org/doc/html/rfc7636#section-1)
 
@@ -48,7 +48,7 @@ L'application malveillante s'est enregistrée sur le téléphone avec la même a
 
 ### Exemple
 
-Voici ces 4 étapes avec les valeurs d'exemple
+Reprenons ces 4 étapes avec les valeurs données dans la RFC [^4], vous pouvez refaire le calcul chez vous.
 
 **1. Le Client prépare les deux valeurs**
 
@@ -82,7 +82,7 @@ Le serveur retient : abc123 → E9Melhoa...
 
 **4. Le Client échange le code**
 
-Il envoie `code=abc123` et `code_verifier=dBjftJeZ...`. Le serveur recalcule l'empreinte et compare :
+Il envoie `code=abc123` et `code_verifier=dBjftJeZ...`, et le serveur refait le même calcul que nous à l'étape 1 :
 
 ```text
 SHA-256 + Base64URL de dBjftJeZ...  =  E9Melhoa...
@@ -114,11 +114,11 @@ sequenceDiagram
     end
 ```
 
-Le serveur sait ainsi que l'application qui échange le code est bien **celle qui l'a demandé** [^3].
+Si les deux empreintes sont les mêmes, c'est que nous avons bien demandé ce code nous-mêmes au départ [^3].
 
 ### L'attaque est bloquée
 
-Reprenons l'application malveillante. Elle intercepte toujours le code, mais ne peut plus l'échanger :
+L'application malveillante intercepte toujours le code, mais elle ne peut plus l'échanger :
 
 ```mermaid
 sequenceDiagram
@@ -153,11 +153,7 @@ sequenceDiagram
     end
 ```
 
-L'attaquant a volé `abc123`, et il a peut-être même vu le `code_challenge`. Il a deux possibilités :
-
-**1. Envoyer le code sans `code_verifier`.** Le serveur en attend un pour ce code : il refuse.
-
-**2. Envoyer le `code_challenge` à la place du `code_verifier`.** Le serveur calcule l'empreinte de ce qu'il reçoit, et elle ne correspond pas :
+Mettons-nous à la place de l'attaquant. Nous avons volé `abc123` et peut-être même vu passer le `code_challenge`, mais si nous envoyons le code tout seul, le serveur refuse car il attend aussi un `code_verifier`. Et si nous envoyons le `code_challenge` à la place, en espérant que ça passe, le serveur calcule l'empreinte de cette valeur et tombe sur autre chose :
 
 ```text
 SHA-256 + Base64URL de E9Melhoa...  =  DSmbHrVI...
@@ -165,9 +161,7 @@ Valeur retenue pour abc123          =  E9Melhoa...
 → différentes : jeton refusé ❌
 ```
 
-Il lui faudrait retrouver `dBjftJeZ...` à partir de `E9Melhoa...`, ce qui est impossible en pratique : SHA-256 ne se calcule que dans un sens.
-
-**PKCE n'empêche pas de voler le code : il le rend inutile pour le voleur.**
+Il nous manque `dBjftJeZ...`, et avoir `E9Melhoa...` sous les yeux ne nous aide pas, car on ne sait pas inverser un SHA-256.
 
 [^2]: https://www.stephane-robert.info/docs/services/identite/fondamentaux/oauth2/
 [^3]: Schéma adapté de la [RFC 7636, section 1.1](https://datatracker.ietf.org/doc/html/rfc7636#section-1.1)

@@ -3,13 +3,13 @@ title = "SPA (bis)"
 weight = 25
 +++
 
-Reprenons l'exemple du [BFF (bis)]({{< relref "iam/oauth2/bff_spa_oauth/bff_resource_server" >}}) avec une [SPA]({{< relref "iam/oauth2/bff_spa_oauth/spa_oauth" >}}) : lorsqu'Alice passe une commande, l'application ajoute l'horaire de livraison dans son Google Agenda.
+Reprenons l'exemple du [BFF (bis)]({{< relref "iam/oauth2/bff_spa_oauth/bff_resource_server" >}}) avec une [SPA]({{< relref "iam/oauth2/bff_spa_oauth/spa_oauth" >}}). L'application doit toujours noter l'horaire de livraison dans le Google Agenda d'Alice quand elle passe commande.
 
-On pourrait penser qu'il suffit à Spring de renvoyer à Google le jeton reçu de ReactJS. Mais ce jeton a été créé par Auth0 pour **notre** API, Google Calendar le refuserait. Il nous faut donc un deuxième jeton, créé par Google.
+Spring reçoit déjà un jeton de ReactJS, donc on se dit qu'il n'a qu'à le transmettre à Google. Ça ne marche pas. Ce jeton a été créé par Auth0 pour notre API, Google Calendar n'en voudra pas, et il nous en faut donc un deuxième, créé cette fois par Google.
 
 ## Les rôles
 
-Il y a maintenant deux échanges OAuth2, et chacun a ses propres rôles :
+Qui dit deux jetons dit deux échanges OAuth2, et les rôles ne sont pas les mêmes dans les deux :
 
 |                          | **Se connecter à l'application** | **Accéder à l'agenda**  |
 | ------------------------ | -------------------------------- | ----------------------- |
@@ -19,12 +19,11 @@ Il y a maintenant deux échanges OAuth2, et chacun a ses propres rôles :
 | **Resource Server**      | Spring                           | API Google Calendar     |
 
 > [!definition] Spring a deux rôles
-> - Pour ReactJS, Spring est Resource Server : il reçoit un jeton et le vérifie
-> - Pour Google Calendar, Spring est Client : il possède un jeton et l'envoie
+> Spring reste Resource Server, puisque ReactJS lui envoie un jeton à vérifier, mais il devient aussi Client le jour où il doit lui-même envoyer un jeton à Google Calendar.
 >
-> => Client et Resource Server sont des rôles, une même application peut avoir les deux
+> => Une même application peut avoir les deux rôles
 
-On retrouve ces deux rôles dans la configuration de Spring :
+Ça se voit bien dans la configuration de Spring :
 
 ```yaml
 spring:
@@ -47,7 +46,7 @@ spring:
             scope: https://www.googleapis.com/auth/calendar.events
 ```
 
-Côté Resource Server, il n'y a aucun secret : Spring vérifie les jetons avec la clé publique d'Auth0. Côté Client, il faut un `client_secret`, car Spring doit prouver son identité à Google.
+Il n'y a qu'un seul `client_secret`, celui de Google, parce que Spring doit lui prouver son identité. Pour vérifier les jetons d'Auth0, une clé publique suffit.
 
 ## Le flux
 
@@ -89,7 +88,7 @@ sequenceDiagram
 
 ### 1. Alice se connecte
 
-Rien ne change par rapport à l'exemple [SPA]({{< relref "iam/oauth2/bff_spa_oauth/spa_oauth" >}}). ReactJS reçoit un jeton d'Auth0 et l'enverra à Spring à chaque requête.
+Rien ne change par rapport à l'exemple [SPA]({{< relref "iam/oauth2/bff_spa_oauth/spa_oauth" >}}), ReactJS reçoit un jeton d'Auth0 et l'enverra à Spring à chaque requête.
 
 ### 2. Alice connecte son agenda
 
@@ -115,16 +114,16 @@ Content-Type: application/json
 { "code": "CODE_GOOGLE" }
 ```
 
-ReactJS ne peut rien faire de ce code, il n'a pas le `client_secret`. C'est Spring qui l'échange contre le jeton de Google.
+ReactJS ne peut rien faire de ce code sans le `client_secret`. Spring, lui, l'a, et il échange le code contre le jeton de Google.
 
-Spring doit ensuite garder ce jeton. Ici, il n'y a pas de `JSESSIONID` : c'est le jeton Auth0, envoyé à chaque requête, qui permet de retrouver Alice. Spring enregistre donc le jeton Google dans une Map ou dans Redis avec l'identifiant d'Alice, qu'il lit dans le jeton Auth0 (champ `sub`) :
+Dans le BFF nous avions le `JSESSIONID` pour retrouver Alice et son jeton, mais ici il n'y en a pas, et la seule chose que Spring reçoit à chaque requête c'est le jeton Auth0, donc il y lit l'identifiant d'Alice (champ `sub`) et s'en sert de clé pour ranger le jeton Google dans une Map ou dans Redis :
 
 ```text
 auth0|alice123 → access_token  = ya29.a0Af...
                  refresh_token = 1//0g...
 ```
 
-L'`access_token` de Google expire au bout d'une heure. Le `refresh_token`, obtenu grâce à `access_type=offline`, permet à Spring d'en demander un nouveau sans déranger Alice.
+L'`access_token` de Google ne dure qu'une heure. C'est pour ça que nous avons mis `access_type=offline` dans l'URL, Google nous donne alors aussi un `refresh_token`, et Spring peut demander un nouveau jeton sans déranger Alice.
 
 ### 3. Alice passe commande
 
@@ -136,7 +135,7 @@ Host: monapp.com
 Authorization: Bearer <jeton Auth0>
 ```
 
-Spring vérifie le jeton, enregistre la commande et retrouve le jeton Google d'Alice dans la Map ou dans Redis. Il appelle ensuite Google Calendar :
+Spring vérifie le jeton et enregistre la commande. Il va ensuite chercher le jeton Google d'Alice dans la Map ou dans Redis pour appeler Google Calendar :
 
 ```http
 POST /calendar/v3/calendars/primary/events HTTP/1.1
@@ -144,5 +143,5 @@ Host: www.googleapis.com
 Authorization: Bearer <jeton Google>
 ```
 
-Les deux requêtes se ressemblent, mais les jetons ne sont pas interchangeables. Chacun est fait pour une seule API.
+Attention à ne pas inverser les deux jetons, chacun ne marche que pour une seule API.
 

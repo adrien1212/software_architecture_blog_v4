@@ -6,24 +6,17 @@ weight = 3
 > [!ressource] Ressource
 > - [What is the purpose of the 'state' parameter in OAuth authorization request](https://stackoverflow.com/questions/26132066/what-is-the-purpose-of-the-state-parameter-in-oauth-authorization-request)
 
-Le paramètre `state` prouve que la réponse reçue correspond à une connexion **démarrée par ce même navigateur**. C'est une valeur aléatoire que notre application enregistre dans la session au départ, puis compare au retour.
+`state` est une valeur aléatoire. Notre application l'enregistre dans la session quand la connexion démarre et la compare à celle qui revient de Google, ce qui permet de savoir si c'est bien ce navigateur qui avait démarré la connexion.
 
-Pour comprendre son utilité, prenons un exemple :
-
-- **Client** : MonApp, une application qui enregistre les documents de ses utilisateurs dans leur Google Drive
-- **Authorization server** : Google
-- **Resource server** : l'API Google Drive
-- **Resource owner** : Alice, qui n'est pas encore connectée à MonApp
-
-MonApp propose un bouton « Se connecter avec Google », qui demande aussi l'accès au Drive.
+Imaginons que nous développons MonApp (le Client), une application qui enregistre les documents de ses utilisateurs dans leur Google Drive, avec un bouton « Se connecter avec Google » qui demande en même temps l'accès au Drive (Google est donc l'Authorization Server, et l'API Google Drive le Resource Server). Alice ne s'est pas encore connectée.
 
 ## Sans state : l'attaque
 
-Ici, l'attaquant ne vole pas le code d'Alice. Il fait l'inverse : **il lui fait utiliser le sien**.
+L'attaquant ne vole pas le code d'Alice, il lui fait utiliser le sien.
 
 ### 1. L'attaquant prépare le piège
 
-Il clique sur « Se connecter avec Google » dans MonApp et donne son accord avec **son propre compte Google**. Mais il bloque la dernière redirection et garde l'URL, avec son code non utilisé :
+Il clique sur « Se connecter avec Google » dans MonApp et donne son accord avec son propre compte Google. Mais il bloque la dernière redirection et garde l'URL, avec son code non utilisé :
 
 ```text
 https://monapp.com/callback?code=CODE_ATTAQUANT
@@ -31,7 +24,7 @@ https://monapp.com/callback?code=CODE_ATTAQUANT
 
 ### 2. Alice ouvre l'URL
 
-L'attaquant lui envoie un lien, ou l'attire sur une page qui ouvre cette URL. MonApp reçoit un code valide, l'échange contre un jeton et connecte l'utilisateur. Mais ce code vient du compte de l'attaquant : Alice se retrouve donc connectée **au compte de l'attaquant**.
+Il suffit d'un lien dans un mail, ou d'une page qui ouvre cette URL toute seule. MonApp reçoit un code valide, l'échange contre un jeton et connecte la personne qui est devant l'écran, donc Alice, sauf que le code vient du compte de l'attaquant et que c'est dans ce compte-là qu'elle vient d'entrer.
 
 ```mermaid
 sequenceDiagram
@@ -61,11 +54,11 @@ sequenceDiagram
     end
 ```
 
-Pour MonApp, tout semble normal : le code est valide. Rien ne lui indique que la personne qui ouvre l'URL n'est pas celle qui a démarré la connexion.
+MonApp n'y voit que du feu. Le code est valide, et rien ne lui dit que la personne qui ouvre l'URL n'est pas celle qui a démarré la connexion.
 
 ### 3. Alice dépose un document
 
-Alice pense être dans son propre compte. Elle dépose `passeport.pdf` dans MonApp, qui l'envoie à Google Drive avec le jeton de l'attaquant. Le fichier arrive dans le Drive de l'attaquant (et non celui d'Alice), qui n'a plus qu'à l'ouvrir.
+Alice se croit dans son compte. Elle dépose `passeport.pdf`, MonApp l'envoie à Google Drive avec le jeton qu'elle a, celui de l'attaquant, et le passeport d'Alice arrive dans un Drive qui n'est pas le sien.
 
 ```mermaid
 sequenceDiagram
@@ -108,7 +101,7 @@ sequenceDiagram
 
 ### Le cas normal
 
-Quand Alice clique elle-même sur « Se connecter avec Google », MonApp ouvre une session pour son navigateur, avant même qu'elle soit connectée. Elle y enregistre un `state` aléatoire et l'envoie à Google. Google le renvoie tel quel avec le code :
+Quand Alice clique elle-même sur « Se connecter avec Google », MonApp ouvre une session pour son navigateur, avant même qu'elle soit connectée, et y enregistre un `state` aléatoire. Ce `state` part chez Google, qui le renvoie tel quel avec le code :
 
 ```text
 Départ : la session d'Alice contient state=xK92fP
@@ -120,7 +113,7 @@ Retour : /callback?code=CODE_ALICE&state=xK92fP
 
 ### Le cas du lien piégé
 
-Alice n'a pas cliqué sur le bouton : son navigateur n'a donc pas de `state` correspondant. MonApp compare le `state` de l'URL avec celui de la session d'Alice **avant** d'échanger le code :
+Cette fois Alice n'a cliqué sur aucun bouton, elle a juste ouvert un lien, donc sa session ne contient pas le `state` qui est dans l'URL. MonApp s'en rend compte avant d'échanger le code et s'arrête là :
 
 ```mermaid
 sequenceDiagram
@@ -147,7 +140,7 @@ sequenceDiagram
     end
 ```
 
-L'attaquant peut obtenir un `state` valide pour **sa** session, mais il ne peut ni lire ni modifier celui de la session d'Alice :
+L'attaquant peut obtenir un `state` valide pour sa session, mais il ne peut ni lire ni modifier celui de la session d'Alice :
 
 | `state` dans l'URL piégée | `state` dans la session d'Alice | Résultat |
 | --- | --- | --- |
@@ -156,9 +149,9 @@ L'attaquant peut obtenir un `state` valide pour **sa** session, mais il ne peut 
 
 ## C'est le client OAuth qui doit vérifier state !
 
-Le Client (MonApp) génère le `state`, l'enregistre dans la session, puis le compare au retour. Lui seul peut le vérifier, car lui seul sait quel `state` il a enregistré pour ce navigateur. Google se contente de le renvoyer tel quel.
+Google ne vérifie rien. Il renvoie le `state` tel quel, sans savoir lequel nous avons enregistré pour ce navigateur, donc si MonApp oublie de faire la comparaison au retour, le `state` ne sert à rien.
 
-Voici ce qui se passe avec Spring. Au moment du clic, Alice n'a pas encore de session. Spring en crée donc une pour y enregistrer le `state` :
+Avec Spring, Alice n'a pas encore de session au moment du clic, donc Spring en crée une pour y enregistrer le `state` :
 
 ```text
 1. Alice clique sur « Se connecter avec Google »
@@ -180,29 +173,24 @@ Voici ce qui se passe avec Spring. Au moment du clic, Alice n'a pas encore de se
    Set-Cookie: JSESSIONID=456                (nouvel identifiant)
 ```
 
-À l'étape 4, MonApp reçoit deux informations par deux chemins différents :
-
-- **le `state` de l'URL**, que l'attaquant peut choisir
-- **le cookie**, qui mène au `state` enregistré, et que l'attaquant ne peut pas choisir
-
-C'est pour cela que le lien piégé échoue : l'attaquant peut mettre son `state` dans l'URL, mais pas son cookie dans le navigateur d'Alice.
+Tout se joue à l'étape 4, où MonApp reçoit d'un côté le `state` de l'URL et de l'autre le cookie qui permet de retrouver celui de la session. L'attaquant peut écrire ce qu'il veut dans l'URL, mais il ne peut pas mettre son cookie dans le navigateur d'Alice.
 
 > [!note] Avoir un JSESSIONID ne veut pas dire être connecté
-> Entre les étapes 2 et 4, Alice a une session, mais elle est encore anonyme. À l'étape 5, elle est connectée et Spring change l'identifiant de la session. Si quelqu'un connaissait l'ancien, il ne peut pas profiter de sa connexion.
+> Entre les étapes 2 et 4, Alice a une session, mais elle est encore anonyme. Une fois Alice connectée, à l'étape 5, Spring change l'identifiant de la session pour que quelqu'un qui connaissait l'ancien ne puisse pas profiter de sa connexion.
 
 > [!important] Un bon state
-> Il doit être **aléatoire**, **à usage unique** et **lié à la session**. Une valeur fixe ne protège de rien, car l'attaquant la connaîtrait.
+> Il doit être aléatoire, à usage unique et lié à la session. Une valeur fixe ne protège de rien, car l'attaquant la connaîtrait.
 >
 > Avec `oauth2Login()`, Spring le génère et le vérifie automatiquement.
 
 ## Ne pas confondre avec PKCE
 
-`state` et [PKCE]({{< relref "iam/oauth2/authorization_code/PKCE" >}}) protègent tous les deux le retour du code, mais contre des attaques inverses :
+On les mélange facilement, parce que les deux servent au moment où le code revient. Mais avec [PKCE]({{< relref "iam/oauth2/authorization_code/PKCE" >}}), c'est l'attaquant qui a volé le code d'Alice, alors qu'ici c'est Alice qui utilise le sien :
 
 | | Vérifié par | Protège surtout contre |
 | --- | --- | --- |
-| `state` | Notre application | Le code **de l'attaquant** utilisé chez Alice |
-| PKCE | L'*authorization server* | Le code **d'Alice** utilisé par l'attaquant |
+| `state` | Notre application | Le code de l'attaquant utilisé chez Alice |
+| PKCE | L'*authorization server* | Le code d'Alice utilisé par l'attaquant |
 
 
 

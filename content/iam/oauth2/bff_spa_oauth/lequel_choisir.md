@@ -19,10 +19,9 @@ On choisit donc une durée de vie courte, quelques minutes plutôt que 24 heures
 
 ### Les avantages
 
-- Spring ne garde aucune session. On peut lancer plusieurs instances sans se poser de question
-- La même API peut servir au site web, à l'application mobile et à d'autres services, ils envoient tous un jeton
-- Pas d'attaque CSRF, car le navigateur n'envoie pas le jeton tout seul
-- Moins de choses à déployer, surtout si l'API existe déjà
+Spring ne garde aucune session, donc on peut lancer plusieurs instances sans se poser de questions. La même API peut servir au site web, à l'application mobile et à d'autres services, puisqu'ils envoient tous un jeton, et si elle existe déjà on a moins de choses à déployer.
+
+Il n'y a pas non plus d'attaque CSRF, car le navigateur n'envoie pas le jeton tout seul.
 
 ## BFF
 
@@ -30,9 +29,9 @@ On choisit donc une durée de vie courte, quelques minutes plutôt que 24 heures
 
 Le jeton reste sur le serveur et JavaScript ne peut pas lire le cookie (`HttpOnly`). Un script malveillant ne peut donc rien emporter.
 
-On garde aussi le contrôle sur la connexion. Pour déconnecter Alice, on supprime sa session et c'est immédiat. Avec un JWT, il faut attendre qu'il expire [^2].
+On garde aussi le contrôle sur la connexion : pour déconnecter Alice, on supprime sa session et c'est immédiat, alors qu'avec un JWT il faut attendre qu'il expire [^2].
 
-La RFC 10017 conseille BFF pour les cas suivants
+La RFC 10017 conseille le BFF dans les cas suivants :
 
 > This architecture is strongly recommended for business applications, sensitive applications, and applications that handle personal data. [^3]
 

@@ -10,7 +10,9 @@ Cette architecture s'appelle *Backend For Frontend* (BFF). Spring gère toute la
 - **Resource Owner** : Alice
 - **Client** : Spring (le BFF), c'est lui qui demande le jeton et qui le garde
 - **Authorization Server** : Google, Auth0 ou Keycloak
-- **Resource Server** : Un Resource Server est un serveur qui accepte un jeton d'accès pour donner une ressource, ici tout est contenu dans une même application Spring, nous n'avons donc aucun Resource Server. Une fois Alice connectée, OAuth2 a terminé son travail. Spring sait qui elle est grâce à l'ID token (OIDC), la session s'en souvient, et GET /commandes est une requête classique. **Le jeton d'accès n'est même pas utilisé, la session lui suffit pour savoir qui est Alice**
+- **Resource Server** : aucun. Un Resource Server est un serveur qui accepte un jeton d'accès pour donner une ressource, et ici tout est contenu dans une même application Spring
+
+Une fois Alice connectée, OAuth2 a terminé son travail. Spring sait qui elle est grâce à l'ID token (OIDC), la session s'en souvient, et `GET /commandes` est une requête classique. **Le jeton d'accès n'est même pas utilisé, la session suffit à Spring pour savoir qui est Alice.**
 
 > [!definition] Session + OAuth2
 > Ici, nous allons combiner la notion de Session Tomcat (JSESSIONID) avec OAuth2
@@ -79,7 +81,7 @@ Alice a un cookie, mais elle n'est pas encore connectée.
 
 ### 2. Alice se connecte chez Google
 
-Alice saisit son login et son mot de passe chez Google. Ni ReactJS ni Spring ne les voient. Google la renvoie ensuite vers Spring, et non vers ReactJS :
+Alice saisit son login et son mot de passe chez Google, donc ni ReactJS ni Spring ne les voient. Google la renvoie ensuite vers Spring, et non vers ReactJS :
 
 ```http
 GET /login/oauth2/code/google?code=CODE_ALICE&state=xK92fP HTTP/1.1
@@ -87,7 +89,7 @@ Host: monapp.com
 Cookie: JSESSIONID=123
 ```
 
-Spring compare le `state` de l'URL avec celui de la session 123, puis échange le code contre les jetons. Dans notre exemple, seul l'`id_token` nous intéresse, car il dit qui est Alice. L'`access_token` servirait à appeler une API de Google, ce que nous ne faisons pas.
+Spring compare le `state` de l'URL avec celui de la session 123, puis échange le code contre les jetons. Seul l'`id_token` nous intéresse ici, car il dit qui est Alice, alors que l'`access_token` servirait à appeler une API de Google, ce que nous ne faisons pas.
 
 ### 3. La session devient celle d'Alice
 
@@ -120,5 +122,5 @@ Host: monapp.com
 Cookie: JSESSIONID=456
 ```
 
-Spring ouvre la session 456, y trouve Alice et cherche ses commandes en base. **Il n'y a aucun jeton d'accès utilisé**
+Spring ouvre la session 456, y trouve Alice et cherche ses commandes en base. Aucun jeton d'accès n'est utilisé.
 

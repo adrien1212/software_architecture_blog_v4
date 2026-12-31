@@ -5,32 +5,24 @@ weight = 99
 
 Nous l'avions évoqué dans l'introduction : *OAuth 2.0 est un framework **d'autorisation** qui permet à une application d'obtenir un accès limité à une ressource, au nom de son propriétaire, sans connaître son mot de passe.*
 
-- Authentification : **qui est cet utilisateur ?**
-- Autorisation : **qu'est-ce que cette application a le droit de faire ?**
+L'authentification cherche à savoir **qui est l'utilisateur**, alors que l'autorisation dit **ce que l'application a le droit de faire**. OAuth 2.0 répond seulement à la deuxième question.
 
-OAuth 2.0 répond seulement à la deuxième question.
+## Alice se connecte bien chez GitHub
 
-## Pourtant, Alice se connecte bien chez GitHub ?
+Dans le flux [Authorization Code]({{< relref "authorization_code" >}}), Alice saisit bien son login et son mot de passe, mais elle le fait chez GitHub et pas dans notre application. GitHub est donc à la fois l'**Identity Provider**, parce qu'il gère le compte d'Alice et vérifie son identité, et l'**Authorization Server**, parce qu'il recueille son accord et délivre ensuite le jeton d'accès.
 
-Oui, mais **auprès de GitHub, pas auprès de notre application**. Dans le flux [Authorization Code]({{< relref "authorization_code" >}}), GitHub joue en fait deux rôles :
+OAuth 2.0 demande à GitHub de vérifier l'identité d'Alice sans préciser comment (mot de passe, passkey, Continue with Google, etc.), et il ne prévoit rien pour transmettre cette identité à notre application.
 
-- **Identity Provider** : il gère le compte d'Alice et vérifie son identité (login / mot de passe).
-- **Authorization Server** : il recueille l'accord d'Alice, puis délivre le jeton d'accès.
-
-OAuth 2.0 demande à GitHub de vérifier l'identité d'Alice, mais ne précise pas comment : mot de passe, passkey, Continue with Google, etc. **Surtout, il ne prévoit rien pour transmettre cette identité à notre application.**
-
-> [!definition] On ne sait pas qui est client connecté
-> **À la fin, on ne sait pas que c'est Alice qui est connecté, on ne reçoit seulement un jeton d'accès,** qui signifie « le porteur de ce jeton peut lire les projets ». Il ne dit ni qui est l'utilisateur, ni s'il est encore là. Et ceci peut conduire à une faille de sécurité (voir plus bas)
+> [!definition] On ne sait pas qui est connecté
+> **À la fin, on reçoit seulement un jeton d'accès.** Il signifie « le porteur de ce jeton peut lire les projets », mais il ne dit ni qui est l'utilisateur ni s'il est encore là, et ceci peut conduire à une faille de sécurité (voir plus bas).
 
 ### Deux rôles qui peuvent être séparés
-On fait une brève parenthèse en dehors du cours Oauth2. Sur la page de connexion de GitHub, Alice peut aussi cliquer sur « Continue with Google » :
+
+Petite parenthèse en dehors du cours OAuth2 : Alice peut aussi cliquer sur « Continue with Google » quand elle arrive sur la page de connexion de GitHub.
 
 ![Page de connexion à GitHub, avec le bouton Continue with Google](githubauthorize0.png)
 
-Dans ce cas :
-
-- **Google** est l'Identity Provider : il confirme à GitHub qu'il s'agit bien d'Alice.
-- **GitHub** reste l'Authorization Server : il délivre le jeton d'accès à notre application.
+L'Identity Provider devient alors Google, qui confirme à GitHub qu'il s'agit bien d'Alice, tandis que GitHub reste l'Authorization Server et délivre toujours le jeton d'accès à notre application.
 
 ```mermaid
 sequenceDiagram
@@ -58,9 +50,7 @@ sequenceDiagram
     end
 ```
 
-Google n'échange jamais avec notre application, et GitHub ne voit jamais le mot de passe Google d'Alice.
-
-Pour notre application, rien ne change : elle reçoit un jeton de GitHub, sans savoir comment Alice s'est connectée.
+Pour notre application, rien ne change. Elle n'échange jamais avec Google et reçoit un jeton de GitHub sans savoir comment Alice s'est connectée. De son côté, GitHub ne voit jamais le mot de passe Google d'Alice.
 
 ## La faille : un access token n'est pas une preuve d'identité
 
@@ -69,18 +59,11 @@ Pour notre application, rien ne change : elle reçoit un jeton de GitHub, sans s
 
 ### 1. L'attaquant récupère un jeton d'Alice
 
-Un jeu malveillant propose « Se connecter avec GitHub ». Alice accepte, et le jeu obtient un jeton d'accès à son nom : `gho_xxx`.
-
-Rien d'anormal jusqu'ici : c'est le fonctionnement prévu par OAuth 2.0. Mais l'attaquant, qui a créé le jeu, possède maintenant un jeton **valide** d'Alice. Il va essayer de l'utiliser sur notre application.
+Un jeu malveillant propose « Se connecter avec GitHub ». Alice accepte, et le jeu obtient un jeton d'accès à son nom, `gho_xxx`. Jusque-là c'est le fonctionnement prévu par OAuth 2.0, sauf que l'attaquant qui a créé le jeu possède maintenant un jeton valide d'Alice, et qu'il va essayer de l'utiliser sur notre application.
 
 ### 2. Notre application est mal codée
 
-Notre application expose un endpoint `GET /commandes`, qui renvoie les commandes de l'utilisateur connecté. Voici comment nous l'avons codé :
-
-1. L'endpoint accepte n'importe quel jeton d'accès GitHub.
-2. Comme le jeton ne dit pas qui est l'utilisateur, nous appelons l'API GitHub (`GET api.github.com/user`) avec ce jeton.
-3. GitHub répond « alice ».
-4. Nous renvoyons les commandes d'Alice.
+Notre application expose un endpoint `GET /commandes`, qui renvoie les commandes de l'utilisateur connecté. Nous l'avons codé pour qu'il accepte n'importe quel jeton d'accès GitHub. Comme le jeton ne dit pas qui est l'utilisateur, nous appelons l'API GitHub (`GET api.github.com/user`) avec ce jeton, GitHub répond « alice », et nous renvoyons les commandes d'Alice.
 
 ### 3. L'attaquant se fait passer pour Alice
 
@@ -115,11 +98,9 @@ sequenceDiagram
 
 L'attaquant a obtenu les commandes d'Alice, sans connaître son mot de passe.
 
-### Où est l'erreur ?
+### Notre erreur
 
-GitHub n'a pas menti : le jeton est bien lié au compte d'Alice. C'est notre conclusion qui est fausse. Nous avons compris « c'est Alice qui nous appelle », alors que GitHub disait seulement « ce jeton donne accès au compte d'Alice ».
-
-Nous n'avons pas vu non plus que le jeton avait été délivré **pour le jeu**, et pas pour notre application.
+Quand GitHub répond « alice », il dit seulement que ce jeton donne accès au compte d'Alice. Nous, nous avons compris que c'était Alice qui nous appelait. Nous n'avons pas vu non plus que le jeton avait été délivré pour le jeu, et pas pour notre application.
 
 
 > [!important] Les deux règles à respecter
@@ -129,14 +110,9 @@ Nous n'avons pas vu non plus que le jeton avait été délivré **pour le jeu**,
 
 ## La solution : OpenID Connect
 
-[OpenID Connect]({{< relref "iam/oicd/index" >}}) (OIDC) ajoute à OAuth 2.0 ce qui lui manque : un **ID token**, une preuve d'identité signée et destinée à l'application. Il contient notamment :
+[OpenID Connect]({{< relref "iam/oicd/index" >}}) (OIDC) ajoute à OAuth 2.0 ce qui lui manque : un **ID token**, une preuve d'identité signée et destinée à l'application. On y trouve l'identifiant de l'utilisateur (`sub`), l'application pour laquelle le jeton a été créé (`aud`), celui qui l'a délivré (`iss`) et sa date d'expiration (`exp`).
 
-- `sub` : **qui** est l'utilisateur
-- `aud` : **pour quelle application** le jeton a été créé
-- `iss` : **par qui** il a été délivré
-- `exp` : **jusqu'à quand** il est valide
-
-C'est `aud` qui bloque l'attaque précédente : l'ID token obtenu par le jeu contient le `client_id` du jeu. Notre application voit que ce n'est pas le sien et le refuse.
+Dans notre attaque, l'ID token obtenu par le jeu contient le `client_id` du jeu dans le champ `aud`, donc notre application le refuse.
 
 ## À retenir
 

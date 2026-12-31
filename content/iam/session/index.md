@@ -7,9 +7,9 @@ weight = 5
 > - [Session management](https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/Session_management)
 > - [What is a JSESSIONID in Java ?](https://christopher-neve.com/what-is-a-jsessionid-in-java/)
 
-HTTP est une protocole *stateless* (sans mémoire). Cela signifie qu’à chaque fois qu’un client récupère une page Web, il établit une connexion distincte avec le serveur Web, et le serveur ne conserve, par défaut, aucune trace des requêtes précédentes du client.
+HTTP est un protocole *stateless* (sans mémoire). Cela signifie qu’à chaque fois qu’un client récupère une page Web, il établit une connexion distincte avec le serveur Web, et le serveur ne conserve, par défaut, aucune trace des requêtes précédentes du client.
 
-> Cela pose problème aux sites web qui souhaitent conserver un état spécifique au utilisateur. Par exemple, un site peut permettre à chaque utilisateur de choisir un thème clair ou sombre, un panier etc ... qui représente un état qui doit persister lors des requêtes suivantes
+> Cela pose problème aux sites web qui souhaitent conserver un état spécifique à l'utilisateur. Par exemple, le choix d'un thème clair ou sombre, ou le contenu d'un panier, doit persister lors des requêtes suivantes.
 
 ![alt text](sanssession.png)
 
@@ -17,14 +17,13 @@ HTTP est une protocole *stateless* (sans mémoire). Cela signifie qu’à chaque
 
 ![alt text](session.png)
 
-La solution consiste à stocker une session côté serveur et à renvoyer son identifiant au nagivateur afin qu'il le conserve en COOKIE
-En Java, ce cookie s'appelle un JSESSIONID, en PHP un PHPSESSID
+La solution consiste à stocker une session côté serveur et à renvoyer son identifiant au navigateur, qui le conserve dans un cookie. En Java, ce cookie s'appelle `JSESSIONID`, en PHP `PHPSESSID`.
 
 > In the Java world, the JSESSIONID is the name of that cookie that’s sent between an application server and a client
 
 ### Exemple en Java, sans Spring
 
-Reprenons l'exemple du thème. Une simple Servlet suffit : c'est le serveur (Tomcat) qui crée le `JSESSIONID`, pas Spring.
+Pour l'exemple du thème, une simple Servlet suffit, car c'est le serveur (Tomcat) qui crée le `JSESSIONID` et pas Spring.
 
 ```java
 @WebServlet("/theme")
@@ -48,7 +47,7 @@ public class ThemeServlet extends HttpServlet {
 }
 ```
 
-Nous n'écrivons jamais le cookie nous-mêmes : c'est l'appel à `request.getSession()` qui déclenche sa création.
+Nous n'avons pas à écrire le cookie, l'appel à `request.getSession()` déclenche sa création.
 
 **1. Alice choisit le thème sombre**
 
@@ -65,7 +64,7 @@ Set-Cookie: JSESSIONID=025C537889E4AE7AE0C60D85F0AEC313; Path=/; HttpOnly
 Theme enregistre
 ```
 
-Côté serveur, la session `025C...` contient `theme=sombre`. Le cookie, lui, ne contient que l'identifiant.
+Côté serveur, la session `025C...` contient `theme=sombre`, alors que le cookie ne contient que l'identifiant.
 
 **2. Alice revient avec son cookie**
 
@@ -77,7 +76,7 @@ curl -H "Cookie: JSESSIONID=025C537889E4AE7AE0C60D85F0AEC313" http://localhost:8
 Theme : sombre
 ```
 
-Tomcat retrouve la session grâce à l'identifiant. Un navigateur renvoie ce cookie automatiquement ; avec `curl`, nous devons l'ajouter à la main.
+Tomcat retrouve la session grâce à l'identifiant. Un navigateur renvoie ce cookie automatiquement, mais avec `curl` nous devons l'ajouter à la main.
 
 **3. Sans le cookie**
 
@@ -89,14 +88,14 @@ curl http://localhost:8080/theme
 Theme : aucun
 ```
 
-Le serveur ne sait plus qui fait la demande : on retrouve le problème de départ.
+Le serveur ne sait plus qui fait la demande, on retrouve le problème de départ.
 
 ## Authentification != Session
 
 > [!definition] Alice n'est pas connectée
-> Elle a un `JSESSIONID`, mais n'a saisi ni login ni mot de passe. La session permet de **reconnaître un navigateur**, pas de savoir qui l'utilise. Pour cela, il faut une authentification.
+> Elle a un `JSESSIONID`, mais n'a saisi ni login ni mot de passe. La session permet de reconnaître un navigateur, pas de savoir qui l'utilise. Pour cela, il faut une authentification.
 
-En pratique, une application cumule souvent les deux : **l'authentification vérifie qui est Alice, la session permet de s'en souvenir**. Sans session, Alice devrait redonner son mot de passe à chaque requête.
+Une application cumule souvent les deux : l'authentification vérifie qui est Alice, la session permet de s'en souvenir. Sans session, Alice devrait redonner son mot de passe à chaque requête.
 
 ### Exemple : ReactJS et Spring
 
@@ -122,16 +121,16 @@ sequenceDiagram
     end
 ```
 
-1. **L'authentification a lieu une seule fois.** Spring vérifie le mot de passe, puis note dans la session que l'utilisateur est Alice.
-2. **La session sert à chaque requête.** Le navigateur renvoie le cookie, et Spring retrouve Alice sans lui redemander son mot de passe.
+Spring vérifie le mot de passe une seule fois, puis note dans la session que l'utilisateur est Alice. À chaque requête suivante, le navigateur renvoie le cookie et Spring retrouve Alice sans lui redemander son mot de passe.
 
-ReactJS ne manipule jamais le `JSESSIONID` : le navigateur le garde et l'envoie lui-même. Avec l'option `HttpOnly`, le code JavaScript ne peut d'ailleurs pas le lire.
+ReactJS ne manipule jamais le `JSESSIONID`, c'est le navigateur qui le garde et qui l'envoie. Avec l'option `HttpOnly`, le code JavaScript ne peut d'ailleurs même pas le lire.
 
 ## Session Hijacking
 
-Le `JSESSIONID` peut être volé et donc un attaquant peut utiliser votre compte, c'est ce qu'on appelle du *Session Hijacking* (vol de session). Le serveur ne vérifie que l'identifiant : celui qui l'envoie est traité comme Alice, sans avoir besoin de son mot de passe.
+Si un attaquant vole le `JSESSIONID`, il peut utiliser votre compte. C'est ce qu'on appelle du *Session Hijacking* (vol de session). Le serveur ne vérifie que l'identifiant, donc celui qui l'envoie est traité comme Alice sans avoir besoin de son mot de passe.
 
-### On limite
-- Expiration : la session se ferme après un temps d'inactivité (30 minutes par défaut avec Tomcat).
-- Déconnexion : le serveur supprime la session, et l'identifiant volé ne sert plus à rien.
-- Nouvelle authentification pour les actions sensibles, comme changer de mot de passe ou payer. L'attaquant a le cookie, mais pas le mot de passe.
+### Limiter les dégâts
+
+La session se ferme après un temps d'inactivité (30 minutes par défaut avec Tomcat), et dès qu'Alice se déconnecte, le serveur la supprime et l'identifiant volé ne sert plus à rien.
+
+Pour les actions sensibles, comme changer de mot de passe ou payer, on peut aussi redemander le mot de passe, puisque l'attaquant a le cookie mais pas le mot de passe.

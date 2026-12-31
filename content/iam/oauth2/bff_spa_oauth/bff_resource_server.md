@@ -3,7 +3,7 @@ title = "BFF (bis)"
 weight = 15
 +++
 
-Dans l'exemple [précédent]({{< relref "bff_oauth" >}}), nous n'avions pas de *Resource Server*, faisons donc un exemple plus avancé avec. Cette fois-ci, lorsqu'Alice passe une commande, l'application ajoute l'horaire de livraison dans son Google Agenda.
+Dans l'exemple [précédent]({{< relref "bff_oauth" >}}), nous n'avions pas de *Resource Server*. Ajoutons-en un. Quand Alice passe une commande, l'application va maintenant noter l'horaire de livraison dans son Google Agenda.
 
 ## Les rôles
 
@@ -12,12 +12,10 @@ Dans l'exemple [précédent]({{< relref "bff_oauth" >}}), nous n'avions pas de *
 - **Authorization Server** : Google
 - **Resource Server** : l'API Google Calendar
 
-Les commandes sont toujours dans la base de données de Spring. Mais l'agenda est chez Google, et Spring a besoin d'un jeton d'accès pour y écrire.
+Les commandes restent dans la base de données de Spring. L'agenda, lui, est chez Google, et c'est pour y écrire qu'il nous faut un jeton d'accès.
 
 > [!definition] À quoi sert chaque élément
-> - Le `JSESSIONID` permet à Spring de reconnaître Alice
-> - L'`id_token` a servi à savoir qui est Alice, au moment de la connexion
-> - L'`access_token` permet à Spring d'écrire dans l'agenda d'Alice
+> L'`id_token` sert une seule fois, à la connexion, pour savoir qui est Alice. Ensuite c'est le `JSESSIONID` qui permet à Spring de la reconnaître à chaque requête, et l'`access_token` n'intervient que lorsque Spring doit écrire dans son agenda.
 
 ## Le flux
 
@@ -55,11 +53,11 @@ sequenceDiagram
     end
 ```
 
-La connexion est presque la même que dans l'exemple précédent. Nous allons voir seulement ce qui change.
+La connexion ne change presque pas, donc je ne détaille que les différences.
 
 ### 1. Spring demande l'accès à l'agenda
 
-Se connecter avec Google ne donne pas accès à l'agenda. Spring doit le demander avec un scope :
+Ce n'est pas parce qu'Alice se connecte avec Google que nous avons accès à son agenda. Il faut le demander, avec un scope :
 
 ```yaml
 spring:
@@ -76,10 +74,7 @@ spring:
               - https://www.googleapis.com/auth/calendar.events
 ```
 
-- `openid` et `profile` servent à savoir qui est Alice
-- `calendar.events` permet de lire et modifier les événements de son agenda
-
-Google affiche alors une page à Alice pour lui demander si elle accepte. C'est l'accord du *Resource Owner*.
+Nous avions déjà besoin de `openid` et `profile` pour savoir qui est Alice. Le nouveau, c'est `calendar.events`, qui permet de lire et modifier les événements de son agenda, et comme ce n'est pas rien, Google affiche une page à Alice pour lui demander si elle est d'accord avant de nous donner quoi que ce soit (c'est l'accord du *Resource Owner*).
 
 ### 2. Spring garde le jeton d'accès
 
@@ -94,7 +89,7 @@ Après la connexion, Google renvoie les deux jetons à Spring :
 }
 ```
 
-Dans l'exemple précédent, seul l'`id_token` nous intéressait. Cette fois, Spring a besoin des deux :
+Avant, nous ne nous servions que de l'`id_token`. Là, il nous faut les deux :
 
 ```text
 session 456 → utilisateur = Alice
@@ -119,7 +114,7 @@ sequenceDiagram
     S-->>R: Commande validée
 ```
 
-Il y a deux requêtes. La première va de ReactJS à Spring, avec le cookie :
+ReactJS appelle Spring, avec le cookie :
 
 ```http
 POST /commandes HTTP/1.1
@@ -130,7 +125,7 @@ Content-Type: application/json
 { "produit": "Clavier", "quantite": 1 }
 ```
 
-Spring enregistre la commande et calcule l'horaire de livraison. Il envoie ensuite la seconde à Google Calendar, avec le jeton d'accès :
+Spring enregistre la commande, calcule l'horaire de livraison, puis appelle à son tour Google Calendar, mais avec le jeton d'accès :
 
 ```http
 POST /calendar/v3/calendars/primary/events HTTP/1.1
@@ -145,7 +140,7 @@ Content-Type: application/json
 }
 ```
 
-ReactJS ne voit jamais le jeton d'accès, et Google Calendar ne voit jamais le `JSESSIONID`. C'est Spring qui fait le lien entre les deux.
+ReactJS ne voit jamais le jeton d'accès, et Google Calendar ne voit jamais le `JSESSIONID`.
 
 ## Ce qui change par rapport au premier exemple
 

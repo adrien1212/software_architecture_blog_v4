@@ -15,7 +15,7 @@ Ce site parle d'architecture, alors étudions une question commune lorsqu'on sou
 - Est-ce au backend de gérer l'authentification, et le frontend n'est que consommateur ? (BFF)
 - Est-ce au frontend de gérer l'authentification, et le backend vérifie seulement si c'est valide ? (SPA)
 
-En effet, à la fin du flux [Authorization Code]({{< relref "iam/oauth2/authorization_code/index" >}}), Google ou GitHub nous retourne un jeton d'accès. Qu'en fait-on ?
+À la fin du flux [Authorization Code]({{< relref "iam/oauth2/authorization_code/index" >}}), Google ou GitHub nous retourne un jeton d'accès. Qu'en fait-on ?
 - On le conserve dans le backend ? Si oui, quelles conséquences sur l'architecture ? (voir [BFF]({{< relref "iam/oauth2/bff_spa_oauth/bff_oauth" >}}))
 
 ```mermaid
@@ -58,11 +58,11 @@ sequenceDiagram
 - **BFF** (*Backend For Frontend*) : un backend dédié à un frontend (un pour le web, un pour le mobile) [^1]. Il gère la connexion et garde le jeton, le navigateur n'a qu'un cookie de session.
 - **SPA** (*Single Page Application*) : une application qui s'exécute dans le navigateur, comme ReactJS. Ici, elle gère elle-même la connexion et envoie le jeton au backend.
 
-Suivant l'architecture utilisée, nos composants (Frontend/Backend) n'auront pas le même [rôle au sens OAuth]({{< relref "roles_flux" >}})
+Suivant l'architecture utilisée, nos composants (Frontend/Backend) n'auront pas le même [rôle au sens OAuth]({{< relref "roles_flux" >}}).
 
 ## Notre application fil rouge
 
-Dans les prochaines sections, nous allons présenter les deux architectures. Pour ce faire, nous allons créer une application permettant à Alice de se connecter et de consulter ses commandes.
+Pour présenter les deux architectures, nous allons créer une application permettant à Alice de se connecter et de consulter ses commandes.
 
 
 [^1]: https://samnewman.io/patterns/architectural/bff/

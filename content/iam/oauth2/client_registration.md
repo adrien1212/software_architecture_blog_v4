@@ -3,26 +3,17 @@ title = "Client Registration"
 weight = 30
 +++
 
-> Ici, « client » est à prendre au sens OAuth 2.0 : c'est l'**application** qui demande l'accès (par exemple votre application Spring), et non l'utilisateur.
+> Ici, « client » est à prendre au sens OAuth 2.0 : c'est l'application qui demande l'accès (par exemple votre application Spring), et non l'utilisateur.
 
-## Pourquoi enregistrer son application ?
+## Enregistrer son application
 
-Quand une application demande l'accès à l'agenda d'Alice, comment Google sait-il quelle application fait la demande ?
-
-Il faut que Google la connaisse déjà. Le développeur doit donc **enregistrer** son application auprès de l'*authorization server* [^1]. Il le fait une seule fois, avant tout échange avec Alice.
+Quand une application demande l'accès à l'agenda d'Alice, Google doit savoir quelle application fait la demande, et pour cela il doit déjà la connaître. Le développeur enregistre donc son application auprès de l'*authorization server* [^1], une seule fois et avant tout échange avec Alice.
 
 ## Ce que l'on déclare, ce que l'on reçoit
 
-Le développeur déclare :
+Le développeur déclare le nom de l'application (Alice le verra au moment de donner son accord), le type de client et la `redirect_uri`, c'est-à-dire l'adresse où renvoyer Alice ensuite.
 
-- le nom de l'application, qu'Alice verra au moment de donner son accord
-- la `redirect_uri` : l'adresse où renvoyer Alice ensuite
-- le type de client
-
-L'*authorization server* lui fournit en retour :
-
-- un `client_id`
-- un `client_secret`, si l'application est capable de le garder secret
+En retour, l'*authorization server* lui fournit un `client_id`, et aussi un `client_secret` si l'application est capable de le garder secret.
 
 ### Exemple avec GitHub
 
@@ -61,7 +52,7 @@ Client Secret: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 La `redirect_uri` est l'adresse de votre application vers laquelle l'*authorization server* renvoie Alice après son accord [^3].
 
-Pourquoi la déclarer à l'avance ? Le `client_id` étant public, un attaquant peut le réutiliser dans une fausse demande, avec sa propre adresse :
+Il faut la déclarer à l'avance, car le `client_id` est public et un attaquant peut le réutiliser dans une fausse demande, avec sa propre adresse :
 
 ```text
 client_id=CLIENT_ID_DE_MONAPPLICATION&redirect_uri=https://site-pirate.com
@@ -69,9 +60,9 @@ client_id=CLIENT_ID_DE_MONAPPLICATION&redirect_uri=https://site-pirate.com
 
 Sans vérification, la réponse destinée à votre application arriverait chez l'attaquant. Comme `https://site-pirate.com` n'a pas été déclarée, l'*authorization server* refuse la demande.
 
-## Et ensuite ?
+## La suite
 
-L'application est maintenant connue de l'*authorization server*. Ainsi, nos clients (Alice) vont pouvoir obtenir un jeton d'accès GitHub pour notre application (grace au `client_id`). Par conséquent, notre application aura les autorisations nécessaire pour pouvoir contacter un Resource Server de GitHub, par exemple l'API GitHub permettant de récupérer les projets d'un client (Alice)
+L'application est maintenant connue de l'*authorization server*. Grâce au `client_id`, et avec l'accord d'Alice, elle va pouvoir obtenir un jeton d'accès GitHub. Ce jeton lui permettra d'appeler un Resource Server de GitHub, par exemple l'API GitHub pour récupérer les projets d'Alice.
 
 [^1]: https://www.rfc-editor.org/rfc/rfc6749#section-2
 [^2]: https://www.rfc-editor.org/rfc/rfc6749#section-2.1

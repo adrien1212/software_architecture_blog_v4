@@ -33,19 +33,15 @@ sequenceDiagram
 - **(A)** Le client demande l'autorisation au *resource owner*. La demande peut lui être adressée directement (comme sur le schéma) ou, de préférence, indirectement, en passant par l'*authorization server* comme intermédiaire.
 - **(B)** Le client reçoit un *authorization grant* : un justificatif qui représente l'autorisation du *resource owner*. Il prend la forme de l'un des quatre types définis dans la spécification, ou d'un type d'extension. Le type utilisé dépend de la méthode employée par le client pour demander l'autorisation et des types pris en charge par l'*authorization server*.
 - **(C)** Le client demande un jeton d'accès en s'authentifiant auprès de l'*authorization server* et en présentant l'*authorization grant*.
-- **(D)** L'*authorization server* authentifie le client et vérifie l'*authorization grant*. S'il est valide, **il délivre un jeton d'accès.**
+- **(D)** L'*authorization server* authentifie le client et vérifie l'*authorization grant*. S'il est valide, il délivre un jeton d'accès.
 - **(E)** Le client demande la ressource protégée au *resource server* en présentant le jeton d'accès.
 - **(F)** Le *resource server* vérifie le jeton d'accès. S'il est valide, il renvoie la ressource protégée.
 
 ### Authorization Server VS Resource Server
-Une confusion fréquente, concerne la différence entre les deux *Server*. Pour mieux comprendre les objectifs de chacun prenons l'exemple de Google.
 
-Google a un seul serveur d'autorisation, mais possède plusieurs API (*resource servers*) capables de comprendre le *jeton d'accès* qu'il délivre.
+On confond souvent les deux *Server*. Google, par exemple, a un seul serveur d'autorisation mais possède plusieurs API (*resource servers*) capables de comprendre le *jeton d'accès* qu'il délivre.
 
-Prenons l'application de rendez-vous. Elle a besoin de lire l'agenda d'Alice (API Google Calendar, premier Resource Server) et de retrouver ses emails de confirmation (API Gmail, second Resource Server). Elle demande les deux autorisations en une seule fois, à l'aide de *scopes* :
-
-- `calendar.readonly` : lire l'agenda
-- `gmail.readonly` : lire les emails
+L'application de rendez-vous a besoin de lire l'agenda d'Alice (API Google Calendar, premier Resource Server) et de retrouver ses emails de confirmation (API Gmail, second Resource Server). Elle demande les deux autorisations en une seule fois avec deux *scopes*, `calendar.readonly` pour l'agenda et `gmail.readonly` pour les emails :
 
 ```mermaid
 sequenceDiagram
@@ -68,7 +64,7 @@ sequenceDiagram
     Mail-->>C: (F2) Emails
 ```
 
-Concrètement, le client envoie le même jeton dans l'en-tête `Authorization` des deux requêtes :
+Le client envoie le même jeton dans l'en-tête `Authorization` des deux requêtes :
 
 ```http
 GET /calendar/v3/calendars/primary/events HTTP/1.1
@@ -82,21 +78,11 @@ Host: gmail.googleapis.com
 Authorization: Bearer ya29.a0Af...
 ```
 
-Chaque rôle a donc sa responsabilité :
-
-- L'*authorization server* délivre le jeton, mais n'héberge ni l'agenda ni les emails.
-- Les *resource servers* ne délivrent pas de jeton. Chacun vérifie que celui qu'il reçoit est valide et contient le *scope* nécessaire.
-
-Si Alice n'avait accordé que `calendar.readonly`, le jeton fonctionnerait avec l'API Calendar, mais l'API Gmail refuserait la requête (`403 Forbidden`).
+L'*authorization server* délivre le jeton, mais n'héberge ni l'agenda ni les emails. Les *resource servers*, eux, ne délivrent pas de jeton, ils vérifient que celui qu'ils reçoivent est valide et contient le *scope* nécessaire. Si Alice n'avait accordé que `calendar.readonly`, le jeton fonctionnerait avec l'API Calendar, mais l'API Gmail refuserait la requête (`403 Forbidden`).
 
 ## Access Token
 
-Le jeton d'accès (*access token*) est une chaîne de caractères que le client présente au *resource server* pour accéder à une ressource protégée [^3]. Il remplace le mot de passe : l'application de rendez-vous ne connaît jamais celui d'Alice.
-
-Un jeton d'accès est limité :
-
-- **dans le temps** : il expire (souvent au bout d'une heure)
-- **dans ses droits** : il ne permet que ce qu'Alice a accepté, grâce aux *scopes*
+Le jeton d'accès (*access token*) est une chaîne de caractères que le client présente au *resource server* pour accéder à une ressource protégée [^3]. Il remplace le mot de passe d'Alice, que l'application de rendez-vous ne connaît jamais. Contrairement à un mot de passe, il expire (souvent au bout d'une heure) et ne permet que ce qu'Alice a accepté, grâce aux *scopes*.
 
 ### Exemple
 
@@ -111,14 +97,11 @@ Un jeton d'accès est limité :
 }
 ```
 
-- `access_token` : le jeton à envoyer aux API
-- `token_type` : la façon de l'utiliser, ici dans l'en-tête `Authorization: Bearer ...`
-- `expires_in` : la durée de validité en secondes (ici, une heure)
-- `scope` : les permissions accordées
+Le client envoie l'`access_token` aux API, et le `token_type` lui dit comment, ici dans l'en-tête `Authorization: Bearer ...`. Le reste donne les limites du jeton : sa durée de validité en secondes (`expires_in`, ici une heure) et les permissions accordées (`scope`).
 
 ### Les scopes
 
-Un *scope* représente une permission. Le client indique les *scopes* souhaités dans sa demande d'autorisation, séparés par des espaces [^4] :
+Un *scope* représente une permission, et le client indique ceux qu'il souhaite dans sa demande d'autorisation, séparés par des espaces [^4] :
 
 ```text
 scope=calendar.readonly gmail.readonly
@@ -132,7 +115,7 @@ Google affiche alors ces permissions à Alice sur un écran de consentement. Si 
 | Lire les emails | `gmail.readonly` | Autorisé |
 | Envoyer un email | `gmail.send` | Refusé (`403 Forbidden`) |
 
-Les *scopes* ne sont pas définis par OAuth 2.0 : chaque *authorization server* choisit les siens. Chez Google, leur nom complet est une URL, par exemple `https://www.googleapis.com/auth/calendar.readonly`. Nous utilisons ici la forme courte pour simplifier.
+OAuth 2.0 ne définit pas les *scopes*, chaque *authorization server* choisit les siens. Chez Google, leur nom complet est une URL, par exemple `https://www.googleapis.com/auth/calendar.readonly`, mais nous utilisons ici la forme courte pour simplifier.
 
 
 [^1]: https://www.rfc-editor.org/info/rfc6749/#section-1.1
