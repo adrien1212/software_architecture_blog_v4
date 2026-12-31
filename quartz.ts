@@ -84,6 +84,7 @@ const sectionExplorers = SectionExplorers({
         "architecture_measure",
         "architecture_antipattern",
         "commun_antipattern",
+        "iam",
         "resources",
       ],
     },
