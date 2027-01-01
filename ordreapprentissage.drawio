@@ -1,0 +1,43 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="CJCQWyJwGZJomJ0aVPbC">
+    <mxGraphModel dx="1065" dy="666" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PTBKZCnPE4HWior73BLy-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=13;fillColor=#fff2cc;strokeColor=#d6b656;multiple=0;shadow=0;" value="&lt;font&gt;Encapsulation et Abstraction&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="230" x="280" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="PTBKZCnPE4HWior73BLy-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=13;multiple=0;shadow=0;" value="Separation of concern" vertex="1">
+          <mxGeometry height="90" width="70" x="280" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="PTBKZCnPE4HWior73BLy-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=13;multiple=0;shadow=0;" value="&lt;div&gt;Low Coupling&lt;/div&gt;&lt;div&gt;High&lt;/div&gt;&lt;div&gt;Cohesion&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="70" x="360" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="PTBKZCnPE4HWior73BLy-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=13;multiple=0;shadow=0;" value="SOLID" vertex="1">
+          <mxGeometry height="90" width="70" x="440" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="PTBKZCnPE4HWior73BLy-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=13;fillColor=#ffe6cc;strokeColor=#d79b00;multiple=0;shadow=0;" value="Modularité" vertex="1">
+          <mxGeometry height="30" width="230" x="280" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="PTBKZCnPE4HWior73BLy-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=13;multiple=0;shadow=0;" value="Définir un architecte logiciel&amp;nbsp;" vertex="1">
+          <mxGeometry height="80" width="181" x="529" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="PTBKZCnPE4HWior73BLy-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=13;multiple=0;shadow=0;" value="Les caractéristiques&amp;nbsp;&lt;br&gt;architecturales" vertex="1">
+          <mxGeometry height="80" width="181" x="529" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="PTBKZCnPE4HWior73BLy-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=13;verticalAlign=middle;textDirection=vertical-lr;rotation=-180;fillColor=#dae8fc;strokeColor=#6c8ebf;multiple=0;shadow=0;" value="Domain Driven Design" vertex="1">
+          <mxGeometry height="170" width="40" x="720" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="PTBKZCnPE4HWior73BLy-9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=13;labelPosition=center;verticalLabelPosition=middle;align=center;verticalAlign=middle;multiple=0;shadow=0;" value="&lt;div&gt;&lt;font&gt;Les styles architecturaux&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font&gt;&lt;br&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font&gt;&lt;br&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font&gt;&lt;br&gt;&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="480" x="280" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="PTBKZCnPE4HWior73BLy-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=13;multiple=0;shadow=0;" value="Monolithiques" vertex="1">
+          <mxGeometry height="30" width="220" x="290" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="PTBKZCnPE4HWior73BLy-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=13;multiple=0;shadow=0;" value="Distribués" vertex="1">
+          <mxGeometry height="30" width="220" x="530" y="570" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
