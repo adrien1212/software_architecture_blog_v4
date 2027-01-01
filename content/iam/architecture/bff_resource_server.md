@@ -12,10 +12,11 @@ Dans l'exemple [précédent]({{< relref "bff_oauth" >}}), nous n'avions pas de *
 - **Authorization Server** : Google
 - **Resource Server** : l'API Google Calendar
 
-Les commandes restent dans la base de données de Spring. L'agenda, lui, est chez Google, et c'est pour y écrire qu'il nous faut un jeton d'accès.
 
 > [!definition] À quoi sert chaque élément
-> L'`id_token` sert une seule fois, à la connexion, pour savoir qui est Alice. Ensuite c'est le `JSESSIONID` qui permet à Spring de la reconnaître à chaque requête, et l'`access_token` n'intervient que lorsque Spring doit écrire dans son agenda.
+> - L'`id_token` sert une seule fois, à la connexion, pour savoir qui est Alice
+> - Ensuite c'est le `JSESSIONID` qui permet à Spring de la reconnaître à chaque requête
+> - Et l'`access_token` n'intervient que lorsque Spring doit écrire dans son agenda.
 
 ## Le flux
 
@@ -53,9 +54,13 @@ sequenceDiagram
     end
 ```
 
-La connexion ne change presque pas, donc je ne détaille que les différences.
+### 1. Alice clique sur « Se connecter »
 
-### 1. Spring demande l'accès à l'agenda
+On suit le même flux que dans la page [précédente]({{< relref "bff_oauth" >}}). 
+Nous enregistrons seulement en plus la jeton d'accès qui sera utilisé pour appeler le Resource Server.
+
+
+#### Spring demande l'accès à l'agenda
 
 Ce n'est pas parce qu'Alice se connecte avec Google que nous avons accès à son agenda. Il faut le demander, avec un scope :
 
@@ -74,9 +79,9 @@ spring:
               - https://www.googleapis.com/auth/calendar.events
 ```
 
-Nous avions déjà besoin de `openid` et `profile` pour savoir qui est Alice. Le nouveau, c'est `calendar.events`, qui permet de lire et modifier les événements de son agenda, et comme ce n'est pas rien, Google affiche une page à Alice pour lui demander si elle est d'accord avant de nous donner quoi que ce soit (c'est l'accord du *Resource Owner*).
+Nous avions déjà besoin de `openid` et `profile` pour savoir qui est Alice. Le nouveau, c'est `calendar.events`, qui permet de lire et modifier les événements de son agenda.
 
-### 2. Spring garde le jeton d'accès
+#### Spring garde le jeton d'accès
 
 Après la connexion, Google renvoie les deux jetons à Spring :
 
@@ -89,15 +94,15 @@ Après la connexion, Google renvoie les deux jetons à Spring :
 }
 ```
 
-Avant, nous ne nous servions que de l'`id_token`. Là, il nous faut les deux :
+Nous associons à la session d'Alice (session 456) le jeton d'accès renvoyé par l'Authorization Server
 
 ```text
 session 456 → utilisateur = Alice
               access_token = ya29.a0Af...
 ```
 
-> [!note] Avec Spring
-> Pour simplifier, nous disons que le jeton d'accès est dans la session. Par défaut, Spring le garde dans un espace séparé, toujours côté serveur, et le retrouve grâce à l'utilisateur de la session.
+> [!note] Implémentation dans Spring Security
+> Pour simplifier, nous disons que le jeton d'accès est dans la session. Par défaut, Spring Security le conserve côté serveur dans un espace distinct et le retrouve à partir de l'utilisateur authentifié
 
 ### 3. Alice passe commande
 

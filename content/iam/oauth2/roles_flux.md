@@ -13,29 +13,41 @@ Oauth2 définit 4 rôles [^1] :
 
 ## Le flux OAuth 2.0
 
-La RFC 6749 décrit les échanges entre les quatre rôles de manière abstraite [^2] :
+Voici les échanges simplifiés entre les quatre rôles avec le flux *Authorization Code*, le plus courant [^2]. Nous reviendrons en détail sur ce flux, avec les requêtes, dans la page [Authorization Code]({{< relref "iam/oauth2/authorization_code" >}}).
+
 
 ```mermaid
 sequenceDiagram
-    participant C as Client
-    participant RO as Resource Owner
-    participant AS as Authorization Server
-    participant RS as Resource Server
+    participant RO as Resource Owner<br/>(Alice, navigateur)
+    participant C as Client<br/>(app de rendez-vous)
+    participant AS as Authorization Server<br/>(Google)
+    participant RS as Resource Server<br/>(API Google Calendar)
 
-    C->>RO: (A) Demande d'autorisation
-    RO-->>C: (B) Autorisation accordée (authorization grant)
-    C->>AS: (C) Authorization grant
-    AS-->>C: (D) Jeton d'accès (access token)
+    rect rgba(66, 133, 244, 0.15)
+        Note over RO,AS: Alice donne son accord
+        C->>RO: (A) Redirige Alice vers Google<br/>
+        RO->>AS: Login / mot de passe + accord
+        AS-->>RO: (B) Obient un code temporaire
+        RO->>C: Transmet le code
+    end
+
+    rect rgba(52, 168, 83, 0.15)
+        Note over C,AS: Le client échange le code, sans Alice
+        C->>AS: (C) code + client_id + client_secret
+        AS-->>C: (D) Jeton d'accès (access token)
+    end
+
     C->>RS: (E) Jeton d'accès
-    RS-->>C: (F) Ressource protégée
+    RS-->>C: (F) Événements de l'agenda
 ```
 
-- **(A)** Le client demande l'autorisation au *resource owner*. La demande peut lui être adressée directement (comme sur le schéma) ou, de préférence, indirectement, en passant par l'*authorization server* comme intermédiaire.
-- **(B)** Le client reçoit un *authorization grant* : un justificatif qui représente l'autorisation du *resource owner*. Il prend la forme de l'un des quatre types définis dans la spécification, ou d'un type d'extension. Le type utilisé dépend de la méthode employée par le client pour demander l'autorisation et des types pris en charge par l'*authorization server*.
-- **(C)** Le client demande un jeton d'accès en s'authentifiant auprès de l'*authorization server* et en présentant l'*authorization grant*.
-- **(D)** L'*authorization server* authentifie le client et vérifie l'*authorization grant*. S'il est valide, il délivre un jeton d'accès.
+- **(A)** Le client redirige Alice vers l'*authorization server*, avec son `client_id` pour indiquer quelle application fait la demande. Alice se connecte directement chez Google et donne son accord, le client ne voit jamais son mot de passe.
+- **(B)** L'*authorization server* renvoie Alice vers le client avec un `code` temporaire, qui représente son accord. C'est ce que la RFC appelle un *authorization grant*.
+- **(C)** Le client envoie ce `code` à l'*authorization server*, avec son `client_id` et son `client_secret` pour prouver son identité. Il obtient ces deux valeurs en [enregistrant l'application]({{< relref "client_registration" >}}).
+- **(D)** L'*authorization server* vérifie le `code` et le `client_secret`. S'ils sont valides, il délivre un jeton d'accès.
 - **(E)** Le client demande la ressource protégée au *resource server* en présentant le jeton d'accès.
 - **(F)** Le *resource server* vérifie le jeton d'accès. S'il est valide, il renvoie la ressource protégée.
+
 
 ### Authorization Server VS Resource Server
 
@@ -119,6 +131,6 @@ OAuth 2.0 ne définit pas les *scopes*, chaque *authorization server* choisit le
 
 
 [^1]: https://www.rfc-editor.org/info/rfc6749/#section-1.1
-[^2]: https://www.rfc-editor.org/rfc/rfc6749#section-1.2
+[^2]: https://www.rfc-editor.org/rfc/rfc6749#section-4.1
 [^3]: https://www.rfc-editor.org/rfc/rfc6749#section-1.4
 [^4]: https://www.rfc-editor.org/rfc/rfc6749#section-3.3

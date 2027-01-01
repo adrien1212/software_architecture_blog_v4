@@ -48,4 +48,4 @@ Trois pages, à lire dans l'ordre, expliquent comment l'application obtient ce j
 
 1. [Rôles et flux]({{< relref "roles_flux" >}}) : qui intervient dans OAuth 2.0, et comment les échanges s'enchaînent jusqu'au jeton d'accès.
 2. [Client Registration]({{< relref "client_registration" >}}) : ce qu'il faut préparer en enregistrant son Client (notre application) chez Google, GitHub, etc.
-3. [Authorization Code]({{< relref "authorization_code" >}}) : comment le Client (notre application) obtient le jeton d'accès, une fois l'accord de l'utilisateur donné.
+3. [Authorization Code]({{< relref "iam/oauth2/authorization_code" >}}) : comment le Client (notre application) obtient le jeton d'accès, une fois l'accord de l'utilisateur donné.

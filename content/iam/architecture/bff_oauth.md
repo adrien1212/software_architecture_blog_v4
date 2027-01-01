@@ -3,7 +3,12 @@ title = "BFF"
 weight = 10
 +++
 
-Cette architecture s'appelle *Backend For Frontend* (BFF). Spring gère toute la connexion et garde le jeton. ReactJS affiche les pages et appelle Spring, il ne sait même pas qu'OAuth2 existe.
+> [!ressource] Ressources
+> - [RFC 10017 - 6.1 Backend for Frontend (BFF)](https://www.rfc-editor.org/info/rfc10017/#name-backend-for-frontend-bff)
+
+> BFF becomes the OAuth client for the frontend application.
+
+Cette architecture s'appelle *Backend For Frontend* (BFF). Spring gère toute la connexion et garde le jeton. ReactJS affiche les pages et appelle Spring, ReactJS ne sait même pas qu'OAuth2 existe.
 
 ## Les rôles
 
@@ -14,7 +19,7 @@ Cette architecture s'appelle *Backend For Frontend* (BFF). Spring gère toute la
 
 Une fois Alice connectée, OAuth2 a terminé son travail. Spring sait qui elle est grâce à l'ID token (OIDC), la session s'en souvient, et `GET /commandes` est une requête classique. **Le jeton d'accès n'est même pas utilisé, la session suffit à Spring pour savoir qui est Alice.**
 
-> [!definition] Session + OAuth2
+> [!definition] Session + OAuth2/OICD
 > Ici, nous allons combiner la notion de Session Tomcat (JSESSIONID) avec OAuth2
 > - OAuth 2.0 et OpenID Connect servent à se connecter avec Google
 > - La session sert à rester connecté à notre application

@@ -210,7 +210,7 @@ En revanche, si nous essayons de supprimer un dépôt, GitHub refuse : il faudra
 
 > [!definition] Attention sécurité
 > À cette étape, les échanges avec le Resource Server ne se font qu'avec le jeton d'accès (sans `client_id`). L'API GitHub vérifie que le jeton est valide et ce qu'il autorise, pas qui l'envoie.
-> Une personne mal intentionnée qui récupère ce jeton pourrait donc aussi appeler le Resource Server, [voir la faille]({{< relref "iam/oauth2/oauth2_nest_pas_authentication#la-faille--un-access-token-nest-pas-une-preuve-didentité" >}}). 
+> Une personne mal intentionnée qui récupère ce jeton pourrait donc aussi appeler le Resource Server, [voir la faille]({{< relref "iam/oauth2/authorization_code/oauth2_nest_pas_authentication#la-faille--un-access-token-nest-pas-une-preuve-didentité" >}}). 
 > 
 > **=> OAuth2 ne permet pas l'authentification, mais seulement l'autorisation**
 
