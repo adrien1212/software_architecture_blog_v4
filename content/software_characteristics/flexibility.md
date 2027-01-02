@@ -24,6 +24,6 @@ Néanmoins, a chaque fois que vous ajoutez quelque chose pour rendre votre syst�
 > making everything easy to change, makes the entire system very complex. Complexity is what makes software hard to change
 
 > [!affirmation] Affirmation
->  L'augmentation de la flexibilité s'accompagne d'une augmentation de la [complexité]({{< relref "complexity" >}})
+>  L'augmentation de la flexibilité s'accompagne d'une augmentation de la [complexité]({{< relref "fundamental_principles/complexity/index" >}})
 
 L'objectif est donc de concevoir un logiciel flexible sans augmenter sa complexité. En combinant les principes SOLID, les Design Patterns et la Modularité nous nous mettons dans les meilleures conditions pour réduire le cout du changement.

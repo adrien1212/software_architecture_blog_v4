@@ -3,7 +3,7 @@ title = "Conclusion"
 weight = 60
 +++
 
-Il est compliqué de conclure simplement sur cette différence. Le plus important est de noter la **collaboration entre l'architecte logiciel et les développeurs** (voir [D'après Marc Richards]({{% relref "mark_richards_definition.md" %}}))
+Il est compliqué de conclure simplement sur cette différence. Le plus important est de noter la **collaboration entre l'architecte logiciel et les développeurs** (voir [D'après Marc Richards]({{< relref "software_architecture/architecture_vs_design/mark_richards_definition" >}}))
 
 ## Architecture Logicielle
 

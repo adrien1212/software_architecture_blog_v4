@@ -30,7 +30,7 @@ La cohésion de chaque module est maintenant maximale et le couplage entre les 3
 > To achieve less coupling, each module should know the minimum about each other
 
 Nous devons donc concevoir nos services pour qu’ils puissent être modifiés et déployés de manière indépendante. Pour ce faire :
-- Le [Bounded Context]({{< relref "bounded_context/index" >}}) de chaque service doit être correctement défini
+- Le [Bounded Context]({{< relref "fundamental_principles/bounded_context/index" >}}) de chaque service doit être correctement défini
 - et les services communiquent via des interfaces (e.g. API REST)
 
 ### Conséquences

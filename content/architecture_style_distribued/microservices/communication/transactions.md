@@ -24,7 +24,7 @@ Mais que se passe-t-il lorsqu'on a deux services distincts ?  Qu'arriverait-il s
 ## Solutions
 ### Revoir la granularité (Boundaries)
 
-Etant donné que la gestion des transactions entre plusieurs services est difficile, la première solution consiste à revoir la granularité de nos composants. Comme nous l'avons vu dans la section dédiée au [Bounded Context]({{% relref "../../../basics_for_modeling/bounded_context" %}}) les limites de transaction (_transaction boundaries_) sont l'un des indicateurs courants de la granularité des services.
+Etant donné que la gestion des transactions entre plusieurs services est difficile, la première solution consiste à revoir la granularité de nos composants. Comme nous l'avons vu dans la section dédiée au [Bounded Context]({{< relref "fundamental_principles/bounded_context/index" >}}) les limites de transaction (_transaction boundaries_) sont l'un des indicateurs courants de la granularité des services.
 
 > Don’t do transactions in microservices — fix granularity instead!
 

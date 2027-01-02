@@ -11,7 +11,7 @@ Puis
 
 > The architect should be thinking: “Which team interaction modes are appropriate for these two teams? What kind of communication do we need between these two parts of the system, between these two teams?” **The architect in an organization following the Team Topologies approach is therefore the designer of team APIs that anticipate the intended software architecture.**
 
-En d'autre terme, et en s’appuyant sur la [loi de Conway]({{< relref "https://agile.adriencaubel.fr/agile/gestion_equipe_et_individus/conway_law" >}}) l'architecte doit prendre garde à l'organisation des équipes et des interactions pour que l'architecture imaginée soit implémentée.
+En d'autre terme, et en s’appuyant sur la [loi de Conway]({{< relref "https://etreagile.fr/equipe_agile/constitution_equipe/conway_law" >}}) l'architecte doit prendre garde à l'organisation des équipes et des interactions pour que l'architecture imaginée soit implémentée.
 
 ## Mon avis
 Très attaché à l'architecture et à la gestion des équipes, je ne peux que confirmer les propos ci-dessus. Je reste convaincu que l'organisation de l'entreprise et de la communication est un élément clé pour réussir son architecture et/ou sa transformation. En s'appuyant sur des ouvrages comme *Accelerate*, *Team Topologies* une personne technique découvrira l'importance de la gestion des individus et l'importance de la structure organisationnelle.

@@ -32,4 +32,4 @@ weight = 3
 **Complexité**
 
 - Augmentation du nombre de classes (un port par usecase et plusieurs adaptateur par ports)
-- [La flexibilité ajoute de la compléxité]({{% relref "../../characteristics/flexibility.md" %}})
+- [La flexibilité ajoute de la compléxité]({{< relref "software_characteristics/flexibility" >}})

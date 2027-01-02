@@ -4,7 +4,7 @@ title = "Front End"
 weight = 25
 +++
 
-Dans la version initiale de l'architecture microservices la couche de présentation était incluse dans les [Bounded Context]({{% relref "../../basics_for_modeling/bounded_context/" %}}), mais cette approche rendait l'architecture compliquée. Ainsi deux solutions ont émergé :
+Dans la version initiale de l'architecture microservices la couche de présentation était incluse dans les [Bounded Context]({{< relref "fundamental_principles/bounded_context/index" >}}), mais cette approche rendait l'architecture compliquée. Ainsi deux solutions ont émergé :
 - Une architecture microservices avec une interface utilisateur monolithique
 - Une architecture microservices avec une interface utilisateur *microfrontend*
 

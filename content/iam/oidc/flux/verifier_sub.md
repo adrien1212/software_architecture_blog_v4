@@ -10,7 +10,7 @@ weight = 40
 On suppose facilement qu'ils concernent la même personne. Néanmoins, les deux peuvent être valides et appartenir à deux utilisateurs différents.
 
 > [!important] Quand cette attaque est-elle possible ?
-> Quand le Client OAuth/OICD est [une SPA ou une application mobile]({{< relref "spa_oauth" >}}), envoie **les deux jetons** au backend. Avec un [BFF]({{< relref "iam/oauth2/bff_spa_oauth/bff_oauth" >}}), Spring les reçoit de Google dans la même réponse et l'attaquant ne peut pas en remplacer un. La comparaison reste quand même obligatoire dès qu'on appelle UserInfo [^1].
+> Quand le Client OAuth/OICD est [une SPA ou une application mobile]({{< relref "spa_oauth" >}}), envoie **les deux jetons** au backend. Avec un [BFF]({{< relref "iam/architecture/bff_oauth" >}}), Spring les reçoit de Google dans la même réponse et l'attaquant ne peut pas en remplacer un. La comparaison reste quand même obligatoire dès qu'on appelle UserInfo [^1].
 
 ## Notre application
 
@@ -152,7 +152,7 @@ sequenceDiagram
 > [!tip] Le plus simple : n'envoyer que l'ID token
 > Le jeton d'accès sert à appeler un Resource Server, comme l'API Google Calendar. Si nous voulons seulement connaître l'utilisateur, son nom et son email sont souvent déjà dans l'ID token, avec les scopes `profile` et `email`. Une fois ce jeton vérifié (signature, `iss`, `aud` et `exp`), le backend n'a pas besoin du jeton d'accès, et il n'y a plus deux jetons à mélanger.
 >
-> **Ceci n'est pas valable pour l'architecture [SPA]({{< relref "iam/oauth2/bff_spa_oauth/spa_oauth" >}})**, où Spring est Resource Server et n'ouvre pas de session. ReactJS doit alors lui envoyer le jeton d'accès à chaque requête, et jamais l'ID token.
+> **Ceci n'est pas valable pour l'architecture [SPA]({{< relref "iam/architecture/spa_oauth" >}})**, où Spring est Resource Server et n'ouvre pas de session. ReactJS doit alors lui envoyer le jeton d'accès à chaque requête, et jamais l'ID token.
 
 
 

@@ -14,7 +14,7 @@ weight = 40
 
 ## Le rôle du Repository
 
-Le [Domain Model](./index.md) ne doit dépendre d'aucune problématique technique : ce sont des POJO. Mais un agrégat doit bien, à un moment, être chargé puis persisté. Le Repository est la pièce qui rend cela possible **sans polluer le domaine** :
+Le [Domain Model]({{< relref "domain_driven_design/implement_business_logic/domain_model/index" >}}) ne doit dépendre d'aucune problématique technique : ce sont des POJO. Mais un agrégat doit bien, à un moment, être chargé puis persisté. Le Repository est la pièce qui rend cela possible **sans polluer le domaine** :
 
 - il **masque** la technologie de persistance (JPA, JDBC, MongoDB, appel HTTP…) ;
 - il expose une interface **exprimée dans le langage du domaine** (*Ubiquitous Language*) ;
@@ -33,7 +33,7 @@ orders.save(order);
 
 > Only Aggregate Roots can be obtained directly with database queries. Everything else must be done through traversal.
 
-Nous avons vu dans la section [Aggregate](./aggregate.md) que `Order` et `OrderLine` appartiennent au même agrégat, dont le point d'entrée est `Order`.
+Nous avons vu dans la section [Aggregate]({{< relref "domain_driven_design/implement_business_logic/domain_model/aggregate/index" >}}) que `Order` et `OrderLine` appartiennent au même agrégat, dont le point d'entrée est `Order`.
 
 Si nous créons un repository `OrderLineRepository`, alors nous autorisons la lecture et la modification des `OrderLine` **sans passer par la racine**, ce qui peut conduire au non-respect des invariants.
 
@@ -85,7 +85,7 @@ public interface OrderRepository {
 }
 ```
 
-Avec une telle interface, la logique de mise à jour (« dans quel ordre ? avec quelles vérifications ? ») remonte inévitablement dans l'[Application Service](../application_service.md), et le domaine s'anémie.
+Avec une telle interface, la logique de mise à jour (« dans quel ordre ? avec quelles vérifications ? ») remonte inévitablement dans l'[Application Service]({{< relref "domain_driven_design/implement_business_logic/application_service" >}}), et le domaine s'anémie.
 
 ```java
 // ✅ Une opération de persistance = un agrégat
@@ -97,11 +97,11 @@ public interface OrderRepository {
 ```
 
 > [!warning] Attention à la taille des agrégats
-> Charger l'agrégat entier a un coût. C'est précisément l'arbitrage décrit dans [Domain Model Purity](./domain_model_purity.md) : de gros agrégats protègent mieux les invariants mais dégradent les performances. Si le chargement complet devient trop coûteux, c'est généralement le signe que la **frontière de l'agrégat est mal découpée**, pas que le Repository doit être contourné.
+> Charger l'agrégat entier a un coût. C'est précisément l'arbitrage décrit dans [Domain Model Purity]({{< relref "domain_driven_design/implement_business_logic/domain_model_trilemma" >}}) : de gros agrégats protègent mieux les invariants mais dégradent les performances. Si le chargement complet devient trop coûteux, c'est généralement le signe que la **frontière de l'agrégat est mal découpée**, pas que le Repository doit être contourné.
 
 ## L'interface appartient au domaine, l'implémentation à l'infrastructure
 
-C'est une application directe du [Dependency Inversion Principle](../../../concepts-fondamentaux/solid/dependency_inversion/dependency_Inversion_1) : le domaine **définit le contrat dont il a besoin**, l'infrastructure le satisfait. Dans le vocabulaire de l'[architecture hexagonale](../../../architecture-monolithique/layered_architecture/hexagonale/), l'interface est un *port sortant* et son implémentation un *adaptateur*.
+C'est une application directe du [Dependency Inversion Principle]({{< relref "fundamental_principles/solid/dependency_inversion/dependency_Inversion_1" >}}) : le domaine **définit le contrat dont il a besoin**, l'infrastructure le satisfait. Dans le vocabulaire de l'[architecture hexagonale]({{< relref "layered_architecture/hexagonale/index" >}}), l'interface est un *port sortant* et son implémentation un *adaptateur*.
 
 ```
 domain/
@@ -226,9 +226,9 @@ public void transfer(...) {
 }
 ```
 
-Lorsque plusieurs agrégats doivent évoluer ensemble, la cohérence entre eux devient *eventual* : on publie un [Domain Event](./domain_event.md) et on met à jour le second agrégat dans une transaction distincte — voir [Eventual Consistency](../eventual_consisteny.md).
+Lorsque plusieurs agrégats doivent évoluer ensemble, la cohérence entre eux devient *eventual* : on publie un [Domain Event]({{< relref "domain_driven_design/implement_business_logic/domain_model/domain_event" >}}) et on met à jour le second agrégat dans une transaction distincte — voir [Eventual Consistency]({{< relref "domain_driven_design/implement_business_logic/eventual_consisteny" >}}).
 
-La gestion de la transaction elle-même est une responsabilité **d'infrastructure** : elle est portée par l'[Application Service](../application_service.md), pas par le Repository ni par le domaine.
+La gestion de la transaction elle-même est une responsabilité **d'infrastructure** : elle est portée par l'[Application Service]({{< relref "domain_driven_design/implement_business_logic/application_service" >}}), pas par le Repository ni par le domaine.
 
 ## Tester avec un Repository en mémoire
 

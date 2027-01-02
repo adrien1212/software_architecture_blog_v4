@@ -13,7 +13,7 @@ Ce sont des implémentations du patron SAGA
 
 ## Chorégraphie (front controller pattern)
 
-La chorégraphie utilise le même style de communication que l'architecture [Event Driven]({{% relref "../../../eventdriven" %}}). En d'autres termes, il n'existe pas de broker central dans cette architecture, nous travaillons au travers d'évènements.
+La chorégraphie utilise le même style de communication que l'architecture [Event Driven]({{< relref "architecture_style_distribued/eventdriven/index" >}}). En d'autres termes, il n'existe pas de broker central dans cette architecture, nous travaillons au travers d'évènements.
 
 Ainsi chaque service appelle les services nécessaires à la demande. Le principal effet négatif est l'ajout de complexité au niveau du service.
 

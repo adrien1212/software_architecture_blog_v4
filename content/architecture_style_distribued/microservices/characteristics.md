@@ -21,7 +21,7 @@ weight = 15
 
 ### Componentization via Services
 
-Comme décrit dans [modularité]({{% relref "../../basics_for_modeling/module_vs_services.md" %}}), il y a deux moyens de réaliser de la modularité :
+Comme décrit dans [modularité]({{< relref "fundamental_principles/service/module_vs_services" >}}), il y a deux moyens de réaliser de la modularité :
 
 - soit en créant des librairies
 - soit en créant des services

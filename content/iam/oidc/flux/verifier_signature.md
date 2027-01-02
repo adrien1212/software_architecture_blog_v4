@@ -6,7 +6,7 @@ weight = 25
 L'ID token contient l'identité d'Alice, mais n'importe qui peut écrire un JSON avec le nom d'Alice dedans. C'est la signature qui prouve que le jeton vient de Google et que personne ne l'a modifié. Si nous ne la vérifions pas, tous les autres contrôles (`iss`, `aud`, `exp`) portent sur des valeurs que l'attaquant a pu choisir.
 
 > [!important] Quand cette attaque est-elle possible ?
-> Quand le backend accepte un ID token envoyé par le Client OAuth, donc avec une [SPA ou une application mobile]({{< relref "spa_oauth" >}}). Avec un [BFF]({{< relref "iam/oauth2/bff_spa_oauth/bff_oauth" >}}), Spring reçoit l'ID token directement de Google, par une connexion HTTPS. La spécification permet alors de se passer de la signature [^1], mais Spring la vérifie quand même.
+> Quand le backend accepte un ID token envoyé par le Client OAuth, donc avec une [SPA ou une application mobile]({{< relref "spa_oauth" >}}). Avec un [BFF]({{< relref "iam/architecture/bff_oauth" >}}), Spring reçoit l'ID token directement de Google, par une connexion HTTPS. La spécification permet alors de se passer de la signature [^1], mais Spring la vérifie quand même.
 
 ## Comment fonctionne la signature ?
 

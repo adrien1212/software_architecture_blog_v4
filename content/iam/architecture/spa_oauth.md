@@ -13,7 +13,7 @@ Cette architecture s'appelle *Single Page Application* (SPA). ReactJS gère tout
 - **Resource Server** : Spring, il accepte un jeton d'accès pour donner les commandes d'Alice
 
 > [!definition] Pas de session
-> Contrairement au [BFF]({{< relref "iam/oauth2/bff_spa_oauth/bff_oauth" >}}), il n'y a pas de `JSESSIONID`. Spring ne se souvient de rien entre deux requêtes, c'est le jeton d'accès qui lui dit à chaque fois qui est Alice.
+> Contrairement au [BFF]({{< relref "iam/architecture/bff_oauth" >}}), il n'y a pas de `JSESSIONID`. Spring ne se souvient de rien entre deux requêtes, c'est le jeton d'accès qui lui dit à chaque fois qui est Alice.
 >
 > => On dit que **Spring est Resource Server**
 

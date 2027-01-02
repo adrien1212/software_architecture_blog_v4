@@ -11,7 +11,7 @@ weight = 30
 > - [Best way to handle OAuth2 login when frontend is React and backend is Spring Boot](https://www.reddit.com/r/SpringBoot/comments/1o24pin/best_way_to_handle_oauth2_login_when_frontend_is/)
 
 > [!warning] Prérequis
-> Avant de lire ces pages dédiées à l'architecture d'une application avec OAuth2/OIDC, vous devez comprendre le protocole [OAuth2]({{< relref "iam/oauth2/index" >}}) et la couche d'authentification [OpenID Connect]({{< relref "oidc" >}}). 
+> Avant de lire ces pages dédiées à l'architecture d'une application avec OAuth2/OIDC, vous devez comprendre le protocole [OAuth2]({{< relref "iam/oauth2/index" >}}) et la couche d'authentification [OpenID Connect]({{< relref "iam/oidc/index" >}}). 
 
 ## La question - Qui est le *Client OAuth* : le backend ou le navigateur ?
 
@@ -84,7 +84,7 @@ sequenceDiagram
 
 ### Rappel
 
-Pour assurer la sécurité et obtenir un *jeton d'accès*, nous utilisons le triplet `<code, client_id, client_secret>` (voir [Echanger le code contre un jeton]({{< relref "iam/oauth2/authorization_code/#3-échanger-le-code-contre-un-jeton" >}})). Mais, lorsque notre application est exlusivement exécuté dans un navigateur le `client_secret` pourrait être lu par tout le monde. Ainsi nous devons utiliser [PKCE]({{< relref "pkce">}}) pour sécuriser l'échange
+Pour assurer la sécurité et obtenir un *jeton d'accès*, nous utilisons le triplet `<code, client_id, client_secret>` (voir [Echanger le code contre un jeton]({{< relref "iam/oauth2/authorization_code/#3-échanger-le-code-contre-un-jeton" >}})). Mais, lorsque notre application est exlusivement exécuté dans un navigateur le `client_secret` pourrait être lu par tout le monde. Ainsi nous devons utiliser [PKCE]({{< relref "iam/oauth2/authorization_code/PKCE" >}}) pour sécuriser l'échange
 
 
 

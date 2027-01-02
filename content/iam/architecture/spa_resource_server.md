@@ -3,7 +3,7 @@ title = "SPA (bis)"
 weight = 25
 +++
 
-Reprenons l'exemple du [BFF (bis)]({{< relref "iam/oauth2/bff_spa_oauth/bff_resource_server" >}}) avec une [SPA]({{< relref "iam/oauth2/bff_spa_oauth/spa_oauth" >}}). L'application doit toujours noter l'horaire de livraison dans le Google Agenda d'Alice quand elle passe commande.
+Reprenons l'exemple du [BFF (bis)]({{< relref "iam/architecture/bff_resource_server" >}}) avec une [SPA]({{< relref "iam/architecture/spa_oauth" >}}). L'application doit toujours noter l'horaire de livraison dans le Google Agenda d'Alice quand elle passe commande.
 
 Spring reçoit déjà un jeton de ReactJS, donc on se dit qu'il n'a qu'à le transmettre à Google. Ça ne marche pas. Ce jeton a été créé par Auth0 pour notre API, Google Calendar n'en voudra pas, et il nous en faut donc un deuxième, créé cette fois par Google.
 
@@ -88,7 +88,7 @@ sequenceDiagram
 
 ### 1. Alice se connecte
 
-Rien ne change par rapport à l'exemple [SPA]({{< relref "iam/oauth2/bff_spa_oauth/spa_oauth" >}}), ReactJS reçoit un jeton d'Auth0 et l'enverra à Spring à chaque requête.
+Rien ne change par rapport à l'exemple [SPA]({{< relref "iam/architecture/spa_oauth" >}}), ReactJS reçoit un jeton d'Auth0 et l'enverra à Spring à chaque requête.
 
 ### 2. Alice connecte son agenda
 

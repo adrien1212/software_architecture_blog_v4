@@ -13,7 +13,7 @@ Chaque couche ne fait que relayer l'appel à la couche inférieure sans ajouter 
 ![](sinkhole_antipattern.png)
 
 ## Quand le retrouve-t-on ?
-Cet anti-pattern est fortement lié à [l'architecture Layered]({{% relref "/architecture_style_monolithic/layered" %}}). En effet, le principal risque dans cette architecture c'est de permettre à une requête de traverser toutes les couches sans qu'aucune logique métier n'ait été appliquée.
+Cet anti-pattern est fortement lié à [l'architecture Layered]({{< relref "layered_architecture/index" >}}). En effet, le principal risque dans cette architecture c'est de permettre à une requête de traverser toutes les couches sans qu'aucune logique métier n'ait été appliquée.
 
 > If 80 percent of the requests are sinkholes, it a good indicator that the layered architecture is not the correct architecture style for the problem domain.
 

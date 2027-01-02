@@ -11,7 +11,7 @@ alwaysopen = false
 
 ## Pourquoi SOA
 
-Dans le chapitre dédié aux [architectures monolithiques]({{% relref "architecture_style_monolithic/_index.md" %}}) nous évoquions le fait que ces dernières ne peuvent rien partager au monde extérieur. L'architecture SOA vient répondre à cette problématique (via une API). Les services vont donc exposer des _métadata_ pour décrire leurs fonctionnalités (SOAP ou WSDL)
+Dans le chapitre dédié aux [architectures monolithiques]({{< relref "architecture_style/monolithic" >}}) nous évoquions le fait que ces dernières ne peuvent rien partager au monde extérieur. L'architecture SOA vient répondre à cette problématique (via une API). Les services vont donc exposer des _métadata_ pour décrire leurs fonctionnalités (SOAP ou WSDL)
 
 Cette vision est apparue dans les années 1990 avec la concurrence des marchés les entreprises devaient devenir de plus en plus compétitives. Il fallait pouvoir intégrer facilement de nouveaux métiers dans les SI des entreprises. De plus avec l'approche monolithique si l'un des éléments de l'application ne fonctionnait pas correctement, il fallait mettre hors ligne l'application entière pour résoudre le problème avant de déployer une autre version.
 

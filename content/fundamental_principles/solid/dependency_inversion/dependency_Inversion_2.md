@@ -28,7 +28,7 @@ L'inversion de dépendance permet aux éléments les plus stables de ne pas dép
 
 Dans l'exemple de dessus, c'est le module de haut niveau qui est le plus stable car il donne les règles. Le module de bas niveau ne fait qu'implémenter ces règles. La conséquence directe est d'avoir un module de haut niveau qui est totalement autonome et ne qui dépend pas de modules de bas niveau qui sont sujet à des changements récurrents.
 
-C'est pour cette dernière raison principalement que nous _placerons toujours l'interface dans le module le plus stable_. A noter que le module le plus stable n'est pas forcément le module de plus haut niveau (voir [architecture hexagonale]({{% relref "../../architecture_pattern/hexagonale/question.md" %}})).
+C'est pour cette dernière raison principalement que nous _placerons toujours l'interface dans le module le plus stable_. A noter que le module le plus stable n'est pas forcément le module de plus haut niveau (voir [architecture hexagonale]({{< relref "layered_architecture/hexagonale/question" >}})).
 
 ## Améliorer l'inversion de dépendance
 

@@ -8,7 +8,7 @@ Dans [Oauth2 != Authentification]({{< relref "iam/oauth2/authorization_code/oaut
 L'ID token, lui, le dit dans son champ `aud` (*audience*), qui contient le `client_id` de l'application à laquelle il est destiné. Mais si nous oublions de le lire, la même attaque fonctionne encore.
 
 > [!important] Quand cette attaque est-elle possible ?
-> Lorsque le backend accepte un jeton envoyé par le client par exemple avec une [SPA ou une application mobile]({{< relref "spa_oauth" >}}). Avec un [BFF]({{< relref "iam/oauth2/bff_spa_oauth/bff_oauth" >}}), Spring reçoit l'ID token directement de Google et l'attaquant ne peut pas y glisser le sien. La vérification de `aud` reste quand même obligatoire [^1].
+> Lorsque le backend accepte un jeton envoyé par le client par exemple avec une [SPA ou une application mobile]({{< relref "spa_oauth" >}}). Avec un [BFF]({{< relref "iam/architecture/bff_oauth" >}}), Spring reçoit l'ID token directement de Google et l'attaquant ne peut pas y glisser le sien. La vérification de `aud` reste quand même obligatoire [^1].
 
 ## Notre application
 

@@ -29,7 +29,7 @@ Si nous remarquons que la force des dépendances est trop élevée, il advient d
 
 > The last attribute affecting the independence of the module is the frequency of changes of the modules on which it depends on. As you can guess - the less often they are changed, the more the module is independent. On the other hand, if changes are frequent - we must change our module often and it loses its independence.
 
-Mal définir les [Bounded Context]({{< relref "basics_for_modeling/bounded_context" >}}) résultera à une architecture dites *Distribued Monolithic* (pire architecture). Lorsqu'on met à jour un module nous devons impacter les autres. Ainsi avec cet approche nous n'avons :
+Mal définir les [Bounded Context]({{< relref "fundamental_principles/bounded_context/index" >}}) résultera à une architecture dites *Distribued Monolithic* (pire architecture). Lorsqu'on met à jour un module nous devons impacter les autres. Ainsi avec cet approche nous n'avons :
 - ni les avantages d'une architecture distribuée (e.g. microservice) ni ceux d'une architecture monolithique
 - les désavantages des deux approches précédentes
 

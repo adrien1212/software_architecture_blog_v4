@@ -109,7 +109,7 @@ Quand GitHub répond « alice », il dit seulement que ce jeton donne accès au 
 
 
 > [!important] Les deux règles à respecter
-> Avec un [BFF]({{< relref "iam/oauth2/bff_spa_oauth/bff_oauth" >}}), le jeton d'accès reste entre Spring et GitHub :
+> Avec un [BFF]({{< relref "iam/architecture/bff_oauth" >}}), le jeton d'accès reste entre Spring et GitHub :
 > - **Ne jamais envoyer le jeton au navigateur** : personne ne peut l'y voler.
 > - **Ne jamais accepter un jeton GitHub reçu dans une requête** : un jeton volé ailleurs, comme ici par le jeu, ne sert à rien sur notre application.
 

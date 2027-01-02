@@ -9,7 +9,7 @@ weight = 10
 
 
 > [!danger] Définition
->  Modularity is the property of a system to which degree it is composed of modules. Modularity is recursive - Modules may be further decomposed into submodules. A module is a [cohesive, loosely coupled]({{< ref "fundamental_principles/couplage_and_cohesion/definition" >}}), encapsulated and composable piece of software that does one thing.[^1]
+>  Modularity is the property of a system to which degree it is composed of modules. Modularity is recursive - Modules may be further decomposed into submodules. A module is a [cohesive, loosely coupled]({{< relref "fundamental_principles/couplage_and_cohesion/index" >}}), encapsulated and composable piece of software that does one thing.[^1]
 >  
 >  [^1]:
 >      [https://gregorriegler.com/2020/08/08/levels-of-modularity.html](https://gregorriegler.com/2020/08/08/levels-of-modularity.html)
@@ -76,6 +76,6 @@ En prenant en compte la modularité pour la création de nos architectures, nous
 - Testable
 - Réutilisable
  
-La modularité est ainsi au cœur de la conception des architectures. Lorsqu'on souhaite réaliser un logiciel avec une architecture [Microservices]({{< relref "architecture_style_distribued/microservices" >}}) ou [Modular Monolithique]({{< relref "modular_monolithic" >}}) la première chose à faire est de définir des [Bounded Context]({{< relref "basics_for_modeling/bounded_context/" >}}) afin d'avoir des services/modules faiblement couplés.
+La modularité est ainsi au cœur de la conception des architectures. Lorsqu'on souhaite réaliser un logiciel avec une architecture [Microservices]({{< relref "architecture_style_distribued/microservices" >}}) ou [Modular Monolithique]({{< relref "modular_monolithic" >}}) la première chose à faire est de définir des [Bounded Context]({{< relref "fundamental_principles/bounded_context/index" >}}) afin d'avoir des services/modules faiblement couplés.
 
 [^1]: (https://www.kamilgrzybek.com/blog/posts/modular-monolith-primer)

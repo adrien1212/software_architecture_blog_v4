@@ -5,10 +5,10 @@ weight = 20
 alwaysopen = false
 +++
 
-La *Service Based Architecture* est essentielle à comprendre. Elle s'inscrit comme bon compromis entre les [architectures monolithiques]({{% relref "../../architecture_style_monolithic/" %}}) et l'[architecture microservices]({{% relref "../microservices/" %}}). De nombreux concepts de l'architecture *Service Based* sont repris dans le chapitre dédié aux microservices. 
+La *Service Based Architecture* est essentielle à comprendre. Elle s'inscrit comme bon compromis entre les [architectures monolithiques]({{< relref "architecture_style/monolithic" >}}) et l'[architecture microservices]({{< relref "architecture_style_distribued/microservices/index" >}}). De nombreux concepts de l'architecture *Service Based* sont repris dans le chapitre dédié aux microservices. 
 
 > [!danger] Définition
->  L'essentiel est de comprendre les [différences]({{% relref "servicebased_vs_microservices.md" %}}) entre l'architecture service-based et l'architecture microservices.
+>  L'essentiel est de comprendre les [différences]({{< relref "architecture_style_distribued/servicebased/servicebased_vs_microservices" >}}) entre l'architecture service-based et l'architecture microservices.
 
 ## Introduction par Mark Richard
 Pour en remettre une couche sur l'importance de considérer cette architecture, je vous copie/colle l'introduction de cette architecture par Mark Richard
@@ -22,4 +22,4 @@ Cette architecture se compose :
 
 ![Service Based Architecture](images/servicebased.png)
 
-Les services représentent le cœur applicatif. Étant donné que nous n'avons qu'une seule base de données, nous limiterons le nombre de services de 4 à 12. Le principal problème surviendra lorsque nous souhaiterons changer l'architecture de notre base de données : l'ensemble des services sera impacté. Une solution consiste à faire du [Database Partitioning]({{% relref "database_partitioning.md" %}})
+Les services représentent le cœur applicatif. Étant donné que nous n'avons qu'une seule base de données, nous limiterons le nombre de services de 4 à 12. Le principal problème surviendra lorsque nous souhaiterons changer l'architecture de notre base de données : l'ensemble des services sera impacté. Une solution consiste à faire du [Database Partitioning]({{< relref "architecture_style_distribued/servicebased/database_partitioning" >}})
